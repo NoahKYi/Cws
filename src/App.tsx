@@ -347,11 +347,25 @@ function Modal({
 function Site() {
   const { pathname } = useLocation()
   const isAbout = pathname === "/about"
+  const isJournal = pathname === "/blog"
+  const isInterviews = pathname === "/interviews"
+  const isPrivacy = pathname === "/privacy"
+  const isTerms = pathname === "/terms"
+  const isSubpage =
+    isAbout || isJournal || isInterviews || isPrivacy || isTerms
   useEffect(() => {
     document.title = isAbout
       ? "About Us · Coping with Suffering"
-      : "Coping with Suffering"
-  }, [isAbout])
+      : isJournal
+        ? "Blog · Coping with Suffering"
+        : isInterviews
+          ? "Interviews · Coping with Suffering"
+          : isPrivacy
+            ? "Privacy Policy · Coping with Suffering"
+            : isTerms
+              ? "Terms of Service · Coping with Suffering"
+              : "Coping with Suffering"
+  }, [isAbout, isJournal, isInterviews, isPrivacy, isTerms])
   const [platform, setPlatform] = useState("All videos")
   const [sort, setSort] = useState("newest")
   const [query, setQuery] = useState("")
@@ -402,7 +416,7 @@ function Site() {
     <>
       <ScrollRestoration />
       <header
-        className={isAbout ? "site-header" : "site-header header-overlay"}
+        className={isSubpage ? "site-header" : "site-header header-overlay"}
       >
         <div className="header-inner">
           <Link
@@ -419,17 +433,28 @@ function Site() {
             aria-label="Main navigation"
           >
             <Link
-              className={!isAbout ? "nav-active" : undefined}
-              to="/#videos"
+              className={!isSubpage ? "nav-active" : undefined}
+              to="/"
+              aria-current={!isSubpage ? "page" : undefined}
               onClick={() => setMobileMenu(false)}
             >
-              Videos
+              Home
             </Link>
-            <Link to="/#interviews" onClick={() => setMobileMenu(false)}>
+            <Link
+              to="/interviews"
+              className={isInterviews ? "nav-active" : undefined}
+              aria-current={isInterviews ? "page" : undefined}
+              onClick={() => setMobileMenu(false)}
+            >
               Interviews
             </Link>
-            <Link to="/#journal" onClick={() => setMobileMenu(false)}>
-              Journal
+            <Link
+              to="/blog"
+              className={isJournal ? "nav-active" : undefined}
+              aria-current={isJournal ? "page" : undefined}
+              onClick={() => setMobileMenu(false)}
+            >
+              Blog
             </Link>
             <Link
               to="/about"
@@ -461,6 +486,17 @@ function Site() {
       <main className="page-container">
         {isAbout ? (
           <AboutPage />
+        ) : isPrivacy ? (
+          <LegalPage kind="privacy" />
+        ) : isTerms ? (
+          <LegalPage kind="terms" />
+        ) : isInterviews ? (
+          <InterviewsPage
+            interviews={currentInterviews}
+            onPlay={setActiveVideo}
+          />
+        ) : isJournal ? (
+          <JournalPage onOpenPost={setActivePost} />
         ) : (
           <>
             <section className="hero hero-landing" aria-labelledby="hero-title">
@@ -491,7 +527,6 @@ function Site() {
                   Explore the videos <Icon name="arrow" size={18} />
                 </a>
                 <div className="hero-social">
-                  <span>FIND US ELSEWHERE</span>
                   <a
                     href="https://www.youtube.com/@copingwithsuffering "
                     target="_blank"
@@ -539,11 +574,6 @@ function Site() {
                 <Icon name="diagonal" size={18} />
               </button>
             </section>
-            <div className="section-rule">
-              <span>Interviews & Videos</span>
-              <span className="rule-line" />
-              <span className="tiny-star">✳</span>
-            </div>
             <section className="videos-section" id="videos">
               <div className="section-heading">
                 <div>
@@ -674,45 +704,6 @@ function Site() {
                 </div>
               )}
             </section>
-            <section className="journal-section" id="journal">
-              <div className="section-heading">
-                <div>
-                  <div className="eyebrow muted">
-                    THOUGHTS BEYOND THE INTERVIEWS
-                  </div>
-                  <h2>
-                    From the journal<span>.</span>
-                  </h2>
-                </div>
-                <span className="section-aside">
-                  A few things worth putting into words.
-                </span>
-              </div>
-              <div className="journal-grid">
-                {posts.map((post) => (
-                  <button
-                    className="journal-card"
-                    onClick={() => setActivePost(post)}
-                    key={post.title}
-                  >
-                    <div className="journal-image">
-                      <img src={post.image} alt={post.title} loading="lazy" />
-                    </div>
-                    <div className="journal-details">
-                      <span className="video-category">{post.category}</span>
-                      <h3>{post.title}</h3>
-                      <p>{post.intro}</p>
-                      <span className="post-meta">
-                        {post.date}
-                        <span>·</span>
-                        {post.time}
-                        <Icon name="arrow" size={17} />
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
             <section
               className="interviews-section"
               id="interviews"
@@ -733,67 +724,10 @@ function Site() {
                 Exploring addiction, faith, trauma, meaning, and suffering.
                 Start anywhere
               </p>
-              <ol className="interview-timeline">
-                {currentInterviews.map((interview) => (
-                  <li className="timeline-entry" key={interview.id}>
-                    <div className="timeline-date">
-                      <time dateTime={interview.date}>
-                        {new Date(
-                          `${interview.date}T12:00:00`,
-                        ).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </time>
-                      <span>{interview.date.slice(0, 4)}</span>
-                    </div>
-                    <span className="timeline-marker" aria-hidden="true" />
-                    <button
-                      className="interview-card"
-                      onClick={() => setActiveVideo(interview)}
-                      aria-label={`Watch sample interview: ${interview.title}, with ${interview.guest}`}
-                    >
-                      <div className="interview-portrait">
-                        <img
-                          src={getVideoThumbnailUrl(interview)}
-                          alt={`Thumbnail for ${interview.title}`}
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.onerror = null
-                            event.currentTarget.src = interview.image
-                          }}
-                        />
-                        <span className="interview-play">
-                          <Icon name="play" size={18} />
-                        </span>
-                      </div>
-                      <div className="interview-details">
-                        <div className="interview-kicker">
-                          <span>EPISODE {interview.episode}</span>
-                          <span className="interview-topic">
-                            {interview.topic}
-                          </span>
-                        </div>
-                        <h3>{interview.title}</h3>
-                        <p>
-                          With {interview.guest} <span>·</span> {interview.role}
-                        </p>
-                        <div className="interview-watch">
-                          <span>
-                            Watch conversation <Icon name="arrow" size={15} />
-                          </span>
-                          <span>
-                            {interview.duration}{" "}
-                            <span className="interview-platform">
-                              · YouTube
-                            </span>
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  </li>
-                ))}
-              </ol>
+              <InterviewTimeline
+                interviews={currentInterviews}
+                onPlay={setActiveVideo}
+              />
             </section>
             <section className="newsletter">
               <div className="newsletter-symbol">
@@ -827,6 +761,10 @@ function Site() {
           suffering<span>.</span>
         </Link>
         <span>Made with curiosity. © {new Date().getFullYear()} Noah Yi.</span>
+        <nav className="footer-legal" aria-label="Legal">
+          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/terms">Terms of Service</Link>
+        </nav>
         <div>
           <a
             href="https://www.youtube.com/@copingwithsuffering"
@@ -852,7 +790,7 @@ function Site() {
           >
             <Icon name="Instagram" size={18} />
           </a>
-          <a href="yinoah8@gmail.com" aria-label="Email Noah">
+          <a href="mailto:yinoah8@gmail.com" aria-label="Email Noah">
             <Icon name="mail" size={18} />
           </a>
         </div>
@@ -1021,10 +959,10 @@ function AboutPage() {
           <Link to="/#videos">
             The videos <Icon name="diagonal" size={17} />
           </Link>
-          <Link to="/#journal">
-            The journal <Icon name="diagonal" size={17} />
+          <Link to="/blog">
+            The blog <Icon name="diagonal" size={17} />
           </Link>
-          <Link to="/#interviews">
+          <Link to="/interviews">
             The interviews <Icon name="diagonal" size={17} />
           </Link>
         </div>
@@ -1033,9 +971,275 @@ function AboutPage() {
   )
 }
 
+function JournalPage({
+  onOpenPost,
+}: {
+  onOpenPost: (post: typeof posts[number]) => void
+}) {
+  return (
+    <section className="journal-page" aria-labelledby="journal-title">
+      <Link to="/" className="about-back">
+        <Icon name="arrow" size={16} />
+        Back home
+      </Link>
+      <div className="journal-page-heading">
+        <div className="eyebrow muted">THOUGHTS BEYOND THE INTERVIEWS</div>
+        <h1 id="journal-title">
+          The blog<span className="accent">.</span>
+        </h1>
+        <p>
+          A few things worth putting into words. {posts.length}{" "}
+          {posts.length === 1 ? "entry" : "entries"} so far.
+        </p>
+      </div>
+      <ol className="journal-menu">
+        {posts.map((post, index) => (
+          <li key={post.title}>
+            <button
+              className="journal-menu-item"
+              onClick={() => onOpenPost(post)}
+            >
+              <span className="journal-menu-index">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div className="journal-menu-image">
+                <img src={post.image} alt="" loading="lazy" />
+              </div>
+              <div className="journal-menu-copy">
+                <span className="video-category">{post.category}</span>
+                <h2>{post.title}</h2>
+                <p>{post.intro}</p>
+              </div>
+              <span className="post-meta journal-menu-meta">
+                {post.date}
+                <span>·</span>
+                {post.time}
+                <Icon name="arrow" size={17} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function InterviewTimeline({
+  interviews,
+  onPlay,
+}: {
+  interviews: Interview[]
+  onPlay: (interview: Interview) => void
+}) {
+  return (
+    <ol className="interview-timeline">
+      {interviews.map((interview) => (
+        <li className="timeline-entry" key={interview.id}>
+          <div className="timeline-date">
+            <time dateTime={interview.date}>
+              {new Date(`${interview.date}T12:00:00`).toLocaleDateString(
+                "en-US",
+                {
+                  month: "short",
+                  day: "numeric",
+                },
+              )}
+            </time>
+            <span>{interview.date.slice(0, 4)}</span>
+          </div>
+          <span className="timeline-marker" aria-hidden="true" />
+          <button
+            className="interview-card"
+            onClick={() => onPlay(interview)}
+            aria-label={`Watch sample interview: ${interview.title}, with ${interview.guest}`}
+          >
+            <div className="interview-portrait">
+              <img
+                src={getVideoThumbnailUrl(interview)}
+                alt={`Thumbnail for ${interview.title}`}
+                loading="lazy"
+                onError={(event) => {
+                  event.currentTarget.onerror = null
+                  event.currentTarget.src = interview.image
+                }}
+              />
+              <span className="interview-play">
+                <Icon name="play" size={18} />
+              </span>
+            </div>
+            <div className="interview-details">
+              <div className="interview-kicker">
+                <span>EPISODE {interview.episode}</span>
+                <span className="interview-topic">{interview.topic}</span>
+              </div>
+              <h3>{interview.title}</h3>
+              <p>
+                With {interview.guest} <span>·</span> {interview.role}
+              </p>
+              <div className="interview-watch">
+                <span>
+                  Watch conversation <Icon name="arrow" size={15} />
+                </span>
+                <span>
+                  {interview.duration}{" "}
+                  <span className="interview-platform">· YouTube</span>
+                </span>
+              </div>
+            </div>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function InterviewsPage({
+  interviews,
+  onPlay,
+}: {
+  interviews: Interview[]
+  onPlay: (interview: Interview) => void
+}) {
+  return (
+    <section
+      className="interviews-page"
+      aria-labelledby="interviews-page-title"
+    >
+      <Link to="/" className="about-back">
+        <Icon name="arrow" size={16} />
+        Back home
+      </Link>
+      <div className="journal-page-heading">
+        <div className="eyebrow muted">EXPLORING RELIGION</div>
+        <h1 id="interviews-page-title">
+          The interviews<span className="accent">.</span>
+        </h1>
+        <p>
+          Exploring addiction, faith, trauma, meaning, and suffering. Start
+          anywhere. {interviews.length}{" "}
+          {interviews.length === 1 ? "conversation" : "conversations"} so far.
+        </p>
+      </div>
+      <InterviewTimeline interviews={interviews} onPlay={onPlay} />
+    </section>
+  )
+}
+
+const legalContent = {
+  privacy: {
+    title: "Privacy Policy",
+    updated: "December 12, 2026",
+    sections: [
+      {
+        heading: "What we collect",
+        body: [
+          "Coping with Suffering does not require an account, and we do not knowingly collect personal information from visitors.",
+          "If you enter your email in the “Stay in the loop” form, it is currently saved only in your own browser’s local storage. It is not sent to us or to anyone else, and no emails are sent.",
+          "If you email us directly, we will see your email address and anything you include in your message. We use it only to reply to you.",
+        ],
+      },
+      {
+        heading: "Embedded videos and third parties",
+        body: [
+          "Interviews and videos are embedded from YouTube and may link to TikTok, Instagram, and Spotify. When you play or visit that content, those services may collect information according to their own privacy policies.",
+        ],
+      },
+      {
+        heading: "Children",
+        body: [
+          "This site is not directed at children under 13, and we do not knowingly collect information from them.",
+        ],
+      },
+      {
+        heading: "Changes and contact",
+        body: [
+          "We may update this policy as the site changes. The date above shows when it was last updated. Questions? Email yinoah8@gmail.com.",
+        ],
+      },
+    ],
+  },
+  terms: {
+    title: "Terms of Service",
+    updated: "December 12, 2026",
+    sections: [
+      {
+        heading: "Using this site",
+        body: [
+          "By using Coping with Suffering, you agree to these terms. If you do not agree, please do not use the site.",
+        ],
+      },
+      {
+        heading: "Not professional advice",
+        body: [
+          "The interviews, videos, and blog posts share personal and religious perspectives for educational purposes. They are not medical, psychological, legal, or other professional advice. If you are struggling, please reach out to a qualified professional or, in an emergency, call your local emergency number. In the U.S., you can call or text 988 for the Suicide & Crisis Lifeline.",
+        ],
+      },
+      {
+        heading: "Views expressed",
+        body: [
+          "Guests speak for themselves. Their views do not necessarily reflect the views of Coping with Suffering or of any institution they belong to.",
+        ],
+      },
+      {
+        heading: "Content and ownership",
+        body: [
+          "Unless otherwise noted, the content on this site belongs to Coping with Suffering. You are welcome to share links, but please do not republish full interviews or posts without permission.",
+        ],
+      },
+      {
+        heading: "Third-party links",
+        body: [
+          "This site links to and embeds content from services such as YouTube, TikTok, Instagram, and Spotify. We are not responsible for their content or practices.",
+        ],
+      },
+      {
+        heading: "No warranty",
+        body: [
+          "The site is provided “as is,” without warranties of any kind. To the extent allowed by law, we are not liable for any damages arising from your use of the site.",
+        ],
+      },
+      {
+        heading: "Changes and contact",
+        body: [
+          "We may update these terms from time to time. Questions? Email yinoah8@gmail.com.",
+        ],
+      },
+    ],
+  },
+}
+
+function LegalPage({ kind }: { kind: keyof typeof legalContent }) {
+  const page = legalContent[kind]
+  return (
+    <article className="legal-page" aria-labelledby="legal-title">
+      <Link to="/" className="about-back">
+        <Icon name="arrow" size={16} />
+        Back home
+      </Link>
+      <h1 id="legal-title">
+        {page.title}
+        <span className="accent">.</span>
+      </h1>
+      <p className="legal-updated">Last updated {page.updated}</p>
+      {page.sections.map((section) => (
+        <section key={section.heading}>
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </section>
+      ))}
+    </article>
+  )
+}
+
 const router = createBrowserRouter([
   { path: "/", Component: Site },
   { path: "/about", Component: Site },
+  { path: "/blog", Component: Site },
+  { path: "/interviews", Component: Site },
+  { path: "/privacy", Component: Site },
+  { path: "/terms", Component: Site },
 ])
 
 export default function App() {
