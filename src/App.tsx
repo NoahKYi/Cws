@@ -414,9 +414,7 @@ function Site() {
             className="wordmark brand-long"
             aria-label="Coping with Suffering home"
           >
-            coping with
-            <br />
-            suffering<span>.</span>
+            Coping with Suffering
           </Link>
           <nav
             className={mobileMenu ? "main-nav is-open" : "main-nav"}
@@ -682,9 +680,7 @@ function Site() {
             className="wordmark brand-long"
             aria-label="Coping with Suffering home"
           >
-            coping with
-            <br />
-            suffering<span>.</span>
+            Coping with Suffering
           </Link>
           <span>
             © {new Date().getFullYear()} Noah Yi.
