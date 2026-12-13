@@ -41,7 +41,7 @@ const videos: Video[] = [
     category: "Buddhism",
     platform: "YouTube",
     image: photos.buddhism,
-    duration: ":55",
+    duration: "0:55",
     date: "2025-05-27",
     description: "What it means to be Enlightened in the Buddhist perspective",
     videoUrl: "https://www.youtube.com/shorts/ImuuoLOsaW8",
@@ -50,7 +50,7 @@ const videos: Video[] = [
     id: 2,
     title: "Islam & Action",
     category: "Islam",
-    platform: "TikTok",
+    platform: "YouTube",
     image: photos.islam,
     duration: "0:16",
     date: "2025-08-05",
@@ -62,7 +62,7 @@ const videos: Video[] = [
     id: 3,
     title: "Forgiveness",
     category: "Islam",
-    platform: "Instagram",
+    platform: "YouTube",
     image: photos.islam2,
     duration: "0:20",
     date: "2026-08-09",
@@ -85,7 +85,7 @@ const videos: Video[] = [
     id: 5,
     title: "On Living Life",
     category: "Buddhism",
-    platform: "Instagram",
+    platform: "YouTube",
     image: photos.buddhism2,
     duration: "0:16",
     date: "2026-09-20",
@@ -97,7 +97,7 @@ const videos: Video[] = [
     id: 6,
     title: "A postcard from the coast",
     category: "TRAVEL DIARY",
-    platform: "TikTok",
+    platform: "YouTube",
     image: photos.c,
     duration: "0:32",
     date: "2025-05-28",
@@ -192,6 +192,10 @@ function parseYouTubeVideoId(videoUrl: string) {
   } catch {
     return null
   }
+}
+
+function isVerticalVideo(video: Video) {
+  return /\/shorts\//.test(video.videoUrl)
 }
 
 function getVideoThumbnailUrl(video: Video) {
@@ -307,10 +311,12 @@ function Modal({
   children,
   title,
   onClose,
+  className,
 }: {
   children: ReactNode
   title: string
   onClose: () => void
+  className?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -326,7 +332,7 @@ function Modal({
   return (
     <dialog
       ref={ref}
-      className="modal"
+      className={className ? `modal ${className}` : "modal"}
       aria-label={title}
       onCancel={onClose}
       onClick={(e) => {
@@ -351,8 +357,7 @@ function Site() {
   const isInterviews = pathname === "/interviews"
   const isPrivacy = pathname === "/privacy"
   const isTerms = pathname === "/terms"
-  const isSubpage =
-    isAbout || isJournal || isInterviews || isPrivacy || isTerms
+  const isSubpage = isAbout || isJournal || isInterviews || isPrivacy || isTerms
   useEffect(() => {
     document.title = isAbout
       ? "About Us · Coping with Suffering"
@@ -366,10 +371,6 @@ function Site() {
               ? "Terms of Service · Coping with Suffering"
               : "Coping with Suffering"
   }, [isAbout, isJournal, isInterviews, isPrivacy, isTerms])
-  const [platform, setPlatform] = useState("All videos")
-  const [sort, setSort] = useState("newest")
-  const [query, setQuery] = useState("")
-  const [searchOpen, setSearchOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [activeVideo, setActiveVideo] = useState<Video | null>(null)
   const [activePost, setActivePost] = useState<typeof posts[number] | null>(
@@ -388,21 +389,8 @@ function Site() {
     return availabilityDifference || b.date.localeCompare(a.date)
   })
   const latestInterview = currentInterviews[0]
-  const filtered = videos
-    .filter(
-      (v) =>
-        (platform === "All videos" || v.platform === platform) &&
-        `${v.title} ${v.category}`.toLowerCase().includes(query.toLowerCase()),
-    )
-    .sort((a, b) =>
-      sort === "newest"
-        ? b.date.localeCompare(a.date)
-        : a.date.localeCompare(b.date),
-    )
-  const visible =
-    showAll || platform !== "All videos" || query
-      ? filtered
-      : filtered.slice(0, 4)
+  const sortedVideos = [...videos].sort((a, b) => b.date.localeCompare(a.date))
+  const visible = showAll ? sortedVideos : sortedVideos.slice(0, 5)
   const subscribe = (event: React.FormEvent) => {
     event.preventDefault()
     try {
@@ -577,7 +565,6 @@ function Site() {
             <section className="videos-section" id="videos">
               <div className="section-heading">
                 <div>
-                  <div className="eyebrow muted">THE VIDEO COLLECTION</div>
                   <h2>
                     Some Clips<span>.</span>
                   </h2>
@@ -586,65 +573,14 @@ function Site() {
                   Across different platforms
                 </span>
               </div>
-              <div className="collection-controls">
-                <div
-                  className="filter-tabs"
-                  role="group"
-                  aria-label="Filter videos by platform"
-                >
-                  {["All videos", "YouTube", "TikTok", "Instagram"].map((p) => (
-                    <button
-                      key={p}
-                      className={
-                        platform === p ? "filter-tab selected" : "filter-tab"
-                      }
-                      onClick={() => setPlatform(p)}
-                      aria-pressed={platform === p}
-                    >
-                      {p !== "All videos" && <Icon name={p} size={16} />}
-                      {p}
-                      {p === "All videos" && (
-                        <span className="count">{videos.length}</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-                <div className="sort-controls">
-                  {searchOpen && (
-                    <input
-                      className="search-input"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Find a video…"
-                      aria-label="Search videos"
-                      autoFocus
-                    />
-                  )}
-                  <button
-                    className="icon-button search-button"
-                    aria-label={searchOpen ? "Close search" : "Search videos"}
-                    onClick={() => {
-                      setSearchOpen(!searchOpen)
-                      setQuery("")
-                    }}
-                  >
-                    <Icon name={searchOpen ? "close" : "search"} size={18} />
-                  </button>
-                  <span className="sort-divider" />
-                  <select
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value)}
-                    aria-label="Sort videos"
-                  >
-                    <option value="newest">Newest first</option>
-                    <option value="oldest">Oldest first</option>
-                  </select>
-                </div>
-              </div>
               <div className="video-grid">
                 {visible.map((v) => (
                   <button
-                    className="video-card"
+                    className={
+                      isVerticalVideo(v)
+                        ? "video-card is-vertical"
+                        : "video-card"
+                    }
                     key={v.id}
                     onClick={() => setActiveVideo(v)}
                   >
@@ -658,12 +594,6 @@ function Site() {
                           event.currentTarget.src = v.image
                         }}
                       />
-                      <span
-                        className={`platform-badge platform-${v.platform.toLowerCase()}`}
-                      >
-                        <Icon name={v.platform} size={15} />
-                        {v.platform}
-                      </span>
                       <span className="card-play">
                         <Icon name="play" size={20} />
                       </span>
@@ -687,12 +617,7 @@ function Site() {
                   </button>
                 ))}
               </div>
-              {visible.length === 0 && (
-                <div className="empty-state">
-                  No videos found. Try another search or platform.
-                </div>
-              )}
-              {platform === "All videos" && !query && (
+              {videos.length > 5 && (
                 <div className="view-all">
                   <button
                     className="outline-button"
@@ -711,7 +636,6 @@ function Site() {
             >
               <div className="section-heading">
                 <div>
-                  <div className="eyebrow muted">EXPLORING RELIGION</div>
                   <h2 id="interviews-title">
                     Current Interviews<span>.</span>
                   </h2>
@@ -720,10 +644,6 @@ function Site() {
                   Watch full interviews on Spotify & Youtube
                 </span>
               </div>
-              <p className="timeline-intro">
-                Exploring addiction, faith, trauma, meaning, and suffering.
-                Start anywhere
-              </p>
               <InterviewTimeline
                 interviews={currentInterviews}
                 onPlay={setActiveVideo}
@@ -750,53 +670,63 @@ function Site() {
           </>
         )}
       </main>
-      <footer className="site-footer">
-        <Link
-          to="/"
-          className="wordmark brand-long"
-          aria-label="Coping with Suffering home"
-        >
-          coping with
-          <br />
-          suffering<span>.</span>
-        </Link>
-        <span>Made with curiosity. © {new Date().getFullYear()} Noah Yi.</span>
-        <nav className="footer-legal" aria-label="Legal">
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/terms">Terms of Service</Link>
-        </nav>
-        <div>
-          <a
-            href="https://www.youtube.com/@copingwithsuffering"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="YouTube"
+      <footer className="site-footer-wrap">
+        <div className="site-footer">
+          <Link
+            to="/"
+            className="wordmark brand-long"
+            aria-label="Coping with Suffering home"
           >
-            <Icon name="YouTube" size={18} />
-          </a>
-          <a
-            href="https://www.tiktok.com/@copingwithsuffering "
-            target="_blank"
-            rel="noreferrer"
-            aria-label="TikTok"
-          >
-            <Icon name="TikTok" size={18} />
-          </a>
-          <a
-            href="https://www.instagram.com/copingwithsuffering/?hl=it "
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Instagram"
-          >
-            <Icon name="Instagram" size={18} />
-          </a>
-          <a href="mailto:yinoah8@gmail.com" aria-label="Email Noah">
-            <Icon name="mail" size={18} />
-          </a>
+            coping with
+            <br />
+            suffering<span>.</span>
+          </Link>
+          <span>
+            Made with curiosity. © {new Date().getFullYear()} Noah Yi.
+          </span>
+          <nav className="footer-legal" aria-label="Legal">
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms of Service</Link>
+          </nav>
+          <div>
+            <a
+              href="https://www.youtube.com/@copingwithsuffering"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="YouTube"
+            >
+              <Icon name="YouTube" size={18} />
+            </a>
+            <a
+              href="https://www.tiktok.com/@copingwithsuffering "
+              target="_blank"
+              rel="noreferrer"
+              aria-label="TikTok"
+            >
+              <Icon name="TikTok" size={18} />
+            </a>
+            <a
+              href="https://www.instagram.com/copingwithsuffering/?hl=it "
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+            >
+              <Icon name="Instagram" size={18} />
+            </a>
+            <a href="mailto:yinoah8@gmail.com" aria-label="Email Noah">
+              <Icon name="mail" size={18} />
+            </a>
+          </div>
         </div>
       </footer>
       {activeVideo && (
-        <Modal title={activeVideo.title} onClose={() => setActiveVideo(null)}>
+        <Modal
+          title={activeVideo.title}
+          onClose={() => setActiveVideo(null)}
+          className={
+            isVerticalVideo(activeVideo) ? "modal-vertical" : undefined
+          }
+        >
           {activeVideoEmbedUrl ? (
             <iframe
               className="modal-video"
@@ -815,15 +745,8 @@ function Site() {
             </div>
           )}
           <div className="modal-content">
-            <div className="eyebrow muted">
-              {activeVideo.category} · {activeVideo.platform}
-            </div>
             <h2>{activeVideo.title}</h2>
             <p>{activeVideo.description}</p>
-            <p className="demo-note">
-              Videos play here using the official {activeVideo.platform} embed
-              player.
-            </p>
             <a
               className="primary-button"
               href={activeVideo.videoUrl}
@@ -951,9 +874,6 @@ function AboutPage() {
       <div className="about-explore">
         <div>
           <div className="eyebrow muted">THERE’S MORE TO EXPLORE</div>
-          <h2>
-            A few places to start<span className="accent">.</span>
-          </h2>
         </div>
         <div className="about-explore-links">
           <Link to="/#videos">
@@ -983,14 +903,9 @@ function JournalPage({
         Back home
       </Link>
       <div className="journal-page-heading">
-        <div className="eyebrow muted">THOUGHTS BEYOND THE INTERVIEWS</div>
         <h1 id="journal-title">
           The blog<span className="accent">.</span>
         </h1>
-        <p>
-          A few things worth putting into words. {posts.length}{" "}
-          {posts.length === 1 ? "entry" : "entries"} so far.
-        </p>
       </div>
       <ol className="journal-menu">
         {posts.map((post, index) => (
@@ -1110,15 +1025,9 @@ function InterviewsPage({
         Back home
       </Link>
       <div className="journal-page-heading">
-        <div className="eyebrow muted">EXPLORING RELIGION</div>
         <h1 id="interviews-page-title">
           The interviews<span className="accent">.</span>
         </h1>
-        <p>
-          Exploring addiction, faith, trauma, meaning, and suffering. Start
-          anywhere. {interviews.length}{" "}
-          {interviews.length === 1 ? "conversation" : "conversations"} so far.
-        </p>
       </div>
       <InterviewTimeline interviews={interviews} onPlay={onPlay} />
     </section>
