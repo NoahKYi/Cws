@@ -414,6 +414,7 @@ function Site() {
             className="wordmark brand-long"
             aria-label="Coping with Suffering home"
           >
+            <img className="brand-logo" src="/logo.png" alt="" />
             Coping with Suffering
           </Link>
           <nav
@@ -680,6 +681,7 @@ function Site() {
             className="wordmark brand-long"
             aria-label="Coping with Suffering home"
           >
+            <img className="brand-logo" src="/logo.png" alt="" />
             Coping with Suffering
           </Link>
           <span>
@@ -986,7 +988,6 @@ function InterviewTimeline({
             <div className="interview-details">
               <div className="interview-kicker">
                 <span>EPISODE {interview.episode}</span>
-                <span className="interview-topic">{interview.topic}</span>
               </div>
               <h3>{interview.title}</h3>
               <p>
