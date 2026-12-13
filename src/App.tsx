@@ -687,7 +687,7 @@ function Site() {
             suffering<span>.</span>
           </Link>
           <span>
-            Made with curiosity. © {new Date().getFullYear()} Noah Yi.
+            © {new Date().getFullYear()} Noah Yi.
           </span>
           <nav className="footer-legal" aria-label="Legal">
             <Link to="/privacy">Privacy Policy</Link>
