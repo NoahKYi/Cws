@@ -1,7 +1,7 @@
 {
-  "description": "Centralize and showcase your videos from YouTube, TikTok, and Instagram alongside blog content to engage and grow your audience effectively.",
+  "description": "Interviews, clips, and stories about coping with suffering",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
