@@ -7,7 +7,9 @@ import {
   ScrollRestoration,
   useLocation,
 } from "react-router"
-import interviewHero from "./assets/interview-hero.jpg"
+import interviewHero768 from "./assets/interview-hero-768.webp"
+import interviewHero1280 from "./assets/interview-hero-1280.webp"
+import interviewHero1920 from "./assets/interview-hero-1920.webp"
 
 type Platform = "YouTube" | "TikTok" | "Instagram"
 type Video = {
@@ -490,9 +492,12 @@ function Site() {
             <section className="hero hero-landing" aria-labelledby="hero-title">
               <img
                 className="landing-image"
-                src={interviewHero}
+                src={interviewHero1920}
+                srcSet={`${interviewHero768} 768w, ${interviewHero1280} 1280w, ${interviewHero1920} 1920w`}
+                sizes="100vw"
                 alt="Two people seated facing each other during an interview"
                 fetchPriority="high"
+                decoding="async"
               />
               <div className="landing-shade" aria-hidden="true" />
               <div className="hero-copy">
@@ -1151,6 +1156,36 @@ const router = createBrowserRouter([
   { path: "/terms", Component: Site },
 ])
 
+/**
+ * Warm the browser cache with images from the other pages once the current
+ * page has finished loading, so switching pages shows them right away.
+ */
+function usePreloadImages() {
+  useEffect(() => {
+    const urls = [
+      interviewHero1280,
+      interviewHero1920,
+      photos.me,
+      ...posts.map((post) => post.image),
+      ...[...videos, ...interviews].map(getVideoThumbnailUrl),
+    ]
+    const preload = () => {
+      for (const url of new Set(urls)) {
+        const image = new Image()
+        image.decoding = "async"
+        image.src = url
+      }
+    }
+    const idle =
+      window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500))
+    const start = () => idle(preload)
+    if (document.readyState === "complete") start()
+    else window.addEventListener("load", start, { once: true })
+    return () => window.removeEventListener("load", start)
+  }, [])
+}
+
 export default function App() {
+  usePreloadImages()
   return <RouterProvider router={router} />
 }
