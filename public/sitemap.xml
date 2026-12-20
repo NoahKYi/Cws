@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.copingwithsuffering.com/</loc>
+    <image:image><image:loc>https://www.copingwithsuffering.com/images/noah-yi-interviews-imam-ahmed-basheer-1920.webp</image:loc></image:image>
+    <image:image><image:loc>https://www.copingwithsuffering.com/preview.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.copingwithsuffering.com/logo.png</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/yO7PIvXIglo/maxresdefault.jpg</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/xvKO6Wwra34/maxresdefault.jpg</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/ImuuoLOsaW8/oar2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/MTCRD37P-0E/oar2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/qddXsm4N6Ms/oar2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/RCUJn-K2Gac/oar2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/x9OZvpLQTXQ/oar2.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.copingwithsuffering.com/interviews</loc>
+    <image:image><image:loc>https://i.ytimg.com/vi/yO7PIvXIglo/maxresdefault.jpg</image:loc></image:image>
+    <image:image><image:loc>https://i.ytimg.com/vi/xvKO6Wwra34/maxresdefault.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.copingwithsuffering.com/blog</loc>
+  </url>
+  <url>
+    <loc>https://www.copingwithsuffering.com/about</loc>
+  </url>
+  <url>
+    <loc>https://www.copingwithsuffering.com/privacy</loc>
+  </url>
+  <url>
+    <loc>https://www.copingwithsuffering.com/terms</loc>
+  </url>
+</urlset>

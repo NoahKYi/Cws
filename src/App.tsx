@@ -7,9 +7,11 @@ import {
   ScrollRestoration,
   useLocation,
 } from "react-router"
-import interviewHero768 from "./assets/interview-hero-768.webp"
-import interviewHero1280 from "./assets/interview-hero-1280.webp"
-import interviewHero1920 from "./assets/interview-hero-1920.webp"
+const heroImage = (size: number) =>
+  `${import.meta.env.BASE_URL}images/noah-yi-interviews-imam-ahmed-basheer-${size}.webp`
+const interviewHero768 = heroImage(768)
+const interviewHero1280 = heroImage(1280)
+const interviewHero1920 = heroImage(1920)
 
 type Platform = "YouTube" | "TikTok" | "Instagram"
 type Video = {
@@ -200,9 +202,43 @@ function isVerticalVideo(video: Video) {
   return /\/shorts\//.test(video.videoUrl)
 }
 
+type Thumbnail = { src: string; srcSet?: string; width: number; height: number }
+
+/**
+ * Responsive YouTube thumbnails: the creator-chosen cover in sizes the browser
+ * can pick from (WebP for regular videos, the vertical cover for Shorts).
+ */
+function getVideoThumbnail(video: Video): Thumbnail {
+  const id = parseYouTubeVideoId(video.videoUrl)
+  if (!id) return { src: video.image, width: 900, height: 600 }
+  if (isVerticalVideo(video)) {
+    const small = `https://i.ytimg.com/vi/${id}/frame0.jpg`
+    return {
+      src: small,
+      srcSet: `${small} 480w, https://i.ytimg.com/vi/${id}/oar2.jpg 1080w`,
+      width: 270,
+      height: 480,
+    }
+  }
+  return {
+    src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+    srcSet: `https://i.ytimg.com/vi_webp/${id}/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/${id}/maxresdefault.webp 1280w`,
+    width: 320,
+    height: 180,
+  }
+}
+
 function getVideoThumbnailUrl(video: Video) {
-  const videoId = parseYouTubeVideoId(video.videoUrl)
-  return videoId ? `https://i.ytimg.com/vi/${videoId}/frame0.jpg` : video.image
+  return getVideoThumbnail(video).src
+}
+
+/** Largest thumbnail, for search engines (structured data). */
+function getVideoThumbnailFullUrl(video: Video) {
+  const id = parseYouTubeVideoId(video.videoUrl)
+  if (!id) return video.image
+  return isVerticalVideo(video)
+    ? `https://i.ytimg.com/vi/${id}/oar2.jpg`
+    : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`
 }
 
 function getVideoEmbedUrl(video: Video) {
@@ -405,6 +441,7 @@ function Site() {
   return (
     <>
       <ScrollRestoration />
+      <SeoData />
       <header
         className={isSubpage ? "site-header" : "site-header header-overlay"}
       >
@@ -414,7 +451,13 @@ function Site() {
             className="wordmark brand-long"
             aria-label="Coping with Suffering home"
           >
-            <img className="brand-logo" src="/logo.png" alt="" />
+            <img
+              className="brand-logo"
+              src={`${import.meta.env.BASE_URL}images/candle-logo-64.webp`}
+              alt=""
+              width={32}
+              height={32}
+            />
             Coping with Suffering
           </Link>
           <nav
@@ -494,7 +537,9 @@ function Site() {
                 src={interviewHero1920}
                 srcSet={`${interviewHero768} 768w, ${interviewHero1280} 1280w, ${interviewHero1920} 1920w`}
                 sizes="100vw"
-                alt="Two people seated facing each other during an interview"
+                alt="Noah Yi (left) interviews Associate Imam Ahmed Basheer (right), the two seated facing each other on a teal patterned rug"
+                width={1920}
+                height={1080}
                 fetchPriority="high"
                 decoding="async"
               />
@@ -590,11 +635,18 @@ function Site() {
                   >
                     <div className="video-image">
                       <img
-                        src={getVideoThumbnailUrl(v)}
-                        alt={`Thumbnail for ${v.title}`}
+                        {...getVideoThumbnail(v)}
+                        sizes="(max-width: 540px) 50vw, (max-width: 1050px) 33vw, 240px"
+                        decoding="async"
+                        alt={
+                          v.description
+                            ? `${v.title}: ${v.description} (${v.platform} clip)`
+                            : `${v.title} (${v.platform} clip)`
+                        }
                         loading="lazy"
                         onError={(event) => {
                           event.currentTarget.onerror = null
+                          event.currentTarget.srcset = ""
                           event.currentTarget.src = v.image
                         }}
                       />
@@ -681,7 +733,13 @@ function Site() {
             className="wordmark brand-long"
             aria-label="Coping with Suffering home"
           >
-            <img className="brand-logo" src="/logo.png" alt="" />
+            <img
+              className="brand-logo"
+              src={`${import.meta.env.BASE_URL}images/candle-logo-64.webp`}
+              alt=""
+              width={32}
+              height={32}
+            />
             Coping with Suffering
           </Link>
           <span>
@@ -741,7 +799,7 @@ function Site() {
             />
           ) : (
             <div className="modal-video modal-video-placeholder">
-              <img src={getVideoThumbnailUrl(activeVideo)} alt="" />
+              <img src={getVideoThumbnailUrl(activeVideo)} alt={`Thumbnail for ${activeVideo.title}`} />
               <span>
                 Add a valid {activeVideo.platform} video URL to display it here.
               </span>
@@ -767,7 +825,10 @@ function Site() {
           <img
             className="article-cover"
             src={activePost.image}
-            alt={activePost.title}
+            width={900}
+            height={600}
+            decoding="async"
+            alt={`Cover image for the journal post "${activePost.title}"`}
           />
           <article className="modal-content article-content">
             <div className="eyebrow muted">
@@ -870,7 +931,13 @@ function AboutPage() {
           <p className="about-demo-note">@hello_noah101 on Instagram</p>
         </div>
         <figure className="about-page-image">
-          <img src={photos.me} alt="This is us" />
+          <img
+            src={photos.me}
+            width={900}
+            height={600}
+            decoding="async"
+            alt="A film camera, an espresso cup, iced coffee and a phone on a wooden café table"
+          />
           <figcaption>Change starts with Exploration</figcaption>
         </figure>
       </div>
@@ -921,7 +988,14 @@ function JournalPage({
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="journal-menu-image">
-                <img src={post.image} alt="" loading="lazy" />
+                <img
+                  src={post.image}
+                  alt={`Cover image for "${post.title}"`}
+                  width={900}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="journal-menu-copy">
                 <span className="video-category">{post.category}</span>
@@ -973,11 +1047,14 @@ function InterviewTimeline({
           >
             <div className="interview-portrait">
               <img
-                src={getVideoThumbnailUrl(interview)}
-                alt={`Thumbnail for ${interview.title}`}
+                {...getVideoThumbnail(interview)}
+                sizes="320px"
+                decoding="async"
+                alt={`Episode ${interview.episode}, ${interview.title}: interview with ${interview.guest}, ${interview.role.trim()}`}
                 loading="lazy"
                 onError={(event) => {
                   event.currentTarget.onerror = null
+                  event.currentTarget.srcset = ""
                   event.currentTarget.src = interview.image
                 }}
               />
@@ -1141,6 +1218,69 @@ function LegalPage({ kind }: { kind: keyof typeof legalContent }) {
         </section>
       ))}
     </article>
+  )
+}
+
+const SITE_URL = "https://www.copingwithsuffering.com"
+
+function toIsoDuration(duration: string) {
+  const parts = duration.split(":").map(Number)
+  if (!duration || parts.some(Number.isNaN)) return undefined
+  const [h, m, s] = parts.length === 3 ? parts : [0, ...parts]
+  return `PT${h ? `${h}H` : ""}${m ? `${m}M` : ""}${s}S`
+}
+
+/** Canonical URL and schema.org data so search engines understand each page and its videos. */
+function SeoData() {
+  const { pathname } = useLocation()
+  const youtubeVideos = [...interviews, ...videos].filter((video) =>
+    parseYouTubeVideoId(video.videoUrl),
+  )
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "Coping with Suffering",
+        url: `${SITE_URL}/`,
+        image: `${SITE_URL}/preview.jpg`,
+        publisher: {
+          "@type": "Person",
+          name: "Noah Yi",
+        },
+      },
+      {
+        "@type": "ImageObject",
+        contentUrl: `${SITE_URL}/images/noah-yi-interviews-imam-ahmed-basheer-1920.webp`,
+        name: "Noah Yi interviews Associate Imam Ahmed Basheer",
+        description:
+          "Noah Yi and Associate Imam Ahmed Basheer seated facing each other during an interview for the Coping with Suffering series.",
+        width: 1920,
+        height: 1080,
+      },
+      ...youtubeVideos.map((video) => {
+        const id = parseYouTubeVideoId(video.videoUrl)
+        return {
+          "@type": "VideoObject",
+          name: video.title,
+          description: video.description || video.title,
+          thumbnailUrl: [getVideoThumbnailFullUrl(video)],
+          uploadDate: video.date,
+          duration: toIsoDuration(video.duration),
+          contentUrl: video.videoUrl,
+          embedUrl: `https://www.youtube.com/embed/${id}`,
+        }
+      }),
+    ],
+  }
+  return (
+    <>
+      <link rel="canonical" href={`${SITE_URL}${pathname === "/" ? "/" : pathname}`} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+    </>
   )
 }
 
