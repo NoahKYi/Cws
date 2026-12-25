@@ -94,3 +94,15 @@ input,select,textarea{font-size:16px!important}
 .site-header .wordmark.brand-long{flex-shrink:1;white-space:normal;line-height:1.15}
 .header-actions,.site-header .brand-logo{flex-shrink:0}
 }
+/* Phones: slide the photo so Mr. Basheer's face is in view beside the title. */
+@media(max-width:760px){
+.hero-landing>.landing-image{object-position:88% center}
+}
+@media(max-width:540px){
+.hero.hero-landing{background:#13211c}
+.hero-landing>.landing-image{height:470px;object-position:85% center;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.hero-landing .landing-shade{background:linear-gradient(180deg,rgba(16,29,25,.45),transparent 25%),linear-gradient(90deg,rgba(16,29,25,.78),rgba(16,29,25,.5) 45%,rgba(16,29,25,.05) 75%)}
+}
+@media(max-width:350px){
+.hero-landing>.landing-image{object-position:78% center}
+}
