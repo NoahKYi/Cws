@@ -192,9 +192,7 @@ export default function Blog({
           width={256}
           height={256}
         />
-        <BannerTitle>
-          The <em>Blog</em>
-        </BannerTitle>
+        <BannerTitle>The Blog</BannerTitle>
       </Link>
       {!isIndex && (
         <nav className="blog-all" aria-label="Blog">
