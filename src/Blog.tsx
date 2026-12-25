@@ -96,9 +96,6 @@ function PostPage({
 }) {
   return (
     <div className="blog-single">
-      <Link className="blog-back" to="/blog">
-        ← All posts
-      </Link>
       <PostArticle post={post} full />
       <div className="blog-signup">
         <h2>stay in the loop</h2>
@@ -128,13 +125,16 @@ function PostPage({
 
 function BlogIndex({
   interviews,
+  query,
+  onQueryChange,
   onSubscribe,
 }: {
   interviews: SidebarInterview[]
+  query: string
+  onQueryChange: (query: string) => void
   onSubscribe: () => void
 }) {
   const [params, setParams] = useSearchParams()
-  const [query, setQuery] = useState("")
   const subject = params.get("subject") ?? ""
   const subjects = [...new Set(sortedPosts.flatMap((post) => post.subjects))]
   const needle = query.trim().toLowerCase()
@@ -163,7 +163,7 @@ function BlogIndex({
               id="blog-search"
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => onQueryChange(event.target.value)}
             />
             <label htmlFor="blog-subject">Browse by subject</label>
             <select
@@ -222,6 +222,7 @@ export default function Blog({
   interviews: SidebarInterview[]
   onSubscribe: () => void
 }) {
+  const [query, setQuery] = useState("")
   const isIndex = pathname.replace(/\/+$/, "") === "/blog"
   const post = findPost(pathname)
   const BannerTitle = isIndex ? "h1" : "p"
@@ -238,8 +239,19 @@ export default function Blog({
           The <em>Blog</em>
         </BannerTitle>
       </Link>
+      <nav className="blog-all" aria-label="Blog">
+        {/* Also clears any search or subject filter on the blog page. */}
+        <Link to="/blog" onClick={() => setQuery("")}>
+          See All Posts
+        </Link>
+      </nav>
       {isIndex ? (
-        <BlogIndex interviews={interviews} onSubscribe={onSubscribe} />
+        <BlogIndex
+          interviews={interviews}
+          query={query}
+          onQueryChange={setQuery}
+          onSubscribe={onSubscribe}
+        />
       ) : post ? (
         <PostPage post={post} onSubscribe={onSubscribe} />
       ) : (
@@ -247,9 +259,6 @@ export default function Blog({
           <h1 className="blog-title">
             <span>Post not found</span>
           </h1>
-          <Link className="blog-back" to="/blog">
-            ← All posts
-          </Link>
         </div>
       )}
     </div>
