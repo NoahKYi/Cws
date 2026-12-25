@@ -863,7 +863,16 @@ function AboutPage() {
           <a className="about-button" href="mailto:yinoah8@gmail.com">
             Let’s make something <Icon name="arrow" size={17} />
           </a>
-          <p className="about-handle">@hello_noah101 on Instagram</p>
+          <p className="about-handle">
+            <a
+              href="https://www.instagram.com/noahyiii/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              @noahyiii
+            </a>{" "}
+            on Instagram
+          </p>
         </div>
         <figure>
           <div className="about-portrait">
