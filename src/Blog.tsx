@@ -4,8 +4,6 @@ import { findPost, paragraphs, sortedPosts } from "./posts"
 import type { Post } from "./posts"
 import "./blog.css"
 
-type SidebarInterview = { id: number; title: string; guest: string }
-
 const SITE_URL = "https://www.copingwithsuffering.com"
 
 const formatDate = (date: string) =>
@@ -128,10 +126,8 @@ function PostPage({
 }
 
 function BlogIndex({
-  interviews,
   onSubscribe,
 }: {
-  interviews: SidebarInterview[]
   onSubscribe: () => void
 }) {
   return (
@@ -146,21 +142,6 @@ function BlogIndex({
             </button>
           </div>
         </section>
-        <section>
-          <h2>interviews</h2>
-          <div>
-            {interviews.map((interview) => (
-              <Link
-                key={interview.id}
-                className="blog-interview"
-                to="/interviews"
-              >
-                <b>{interview.title}</b>
-                {interview.guest}
-              </Link>
-            ))}
-          </div>
-        </section>
       </aside>
       <div className="blog-list">
         {sortedPosts.map((post) => (
@@ -173,11 +154,9 @@ function BlogIndex({
 
 export default function Blog({
   pathname,
-  interviews,
   onSubscribe,
 }: {
   pathname: string
-  interviews: SidebarInterview[]
   onSubscribe: () => void
 }) {
   const isIndex = pathname.replace(/\/+$/, "") === "/blog"
@@ -201,7 +180,6 @@ export default function Blog({
       )}
       {isIndex ? (
         <BlogIndex
-          interviews={interviews}
           onSubscribe={onSubscribe}
         />
       ) : post ? (

@@ -60,9 +60,6 @@ main.page-container.blog-main {
 .blog-sidebar h2 { position: relative; padding: 26px 20px; background: var(--ink); color: var(--gold); font: 300 25px/1.2 Lexend, sans-serif; }
 .blog-sidebar h2::after { content: ""; position: absolute; left: 20px; bottom: -8px; border: 8px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
 .blog-sidebar section > div { display: grid; gap: 10px; padding: 24px 20px 20px; }
-.blog-interview + .blog-interview { padding-top: 10px; border-top: 1px solid var(--rule); }
-.blog-interview b { display: block; color: var(--link); font-size: 17px; }
-.blog-interview:hover b { text-decoration: underline; }
 
 @media (max-width: 760px) {
   .blog-sheet { padding: 12px 16px 48px; font-size: 17px; }
