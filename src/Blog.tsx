@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, useSearchParams } from "react-router"
+import { Link } from "react-router"
 import { findPost, paragraphs, sortedPosts } from "./posts"
 import type { Post } from "./posts"
 import "./blog.css"
@@ -122,17 +122,6 @@ function PostPage({
       <div className="blog-end">
         <h2>Share this post</h2>
         <ShareLinks key={post.slug} post={post} />
-        <h2>Filed under</h2>
-        <div className="blog-links">
-          {post.subjects.map((subject) => (
-            <Link
-              key={subject}
-              to={`/blog?subject=${encodeURIComponent(subject)}`}
-            >
-              {subject}
-            </Link>
-          ))}
-        </div>
       </div>
     </div>
   )
@@ -145,11 +134,6 @@ function BlogIndex({
   interviews: SidebarInterview[]
   onSubscribe: () => void
 }) {
-  const [params] = useSearchParams()
-  const subject = params.get("subject") ?? ""
-  const visible = sortedPosts.filter(
-    (post) => !subject || post.subjects.includes(subject),
-  )
   return (
     <div className="blog-columns">
       <aside className="blog-sidebar" aria-label="Blog sidebar">
@@ -179,19 +163,9 @@ function BlogIndex({
         </section>
       </aside>
       <div className="blog-list">
-        {subject && (
-          <p className="blog-filter">
-            Filed under: {subject} <Link to="/blog">Clear</Link>
-          </p>
-        )}
-        {visible.map((post) => (
+        {sortedPosts.map((post) => (
           <PostCard key={post.slug} post={post} />
         ))}
-        {visible.length === 0 && (
-          <p className="blog-empty" role="status">
-            No posts here yet.
-          </p>
-        )}
       </div>
     </div>
   )
