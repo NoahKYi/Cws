@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap");
 @import 'tailwindcss';
 
 :root{font-family:'Lexend',sans-serif;color:#282a27;background:var(--surface);font-synthesis:none;font-weight:400;--surface:#f8f7f3;--red:#c34532;--muted:#82837c;--line:#dedfd7;--serif:'Lexend',sans-serif}
