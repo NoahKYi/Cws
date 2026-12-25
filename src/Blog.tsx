@@ -125,23 +125,15 @@ function PostPage({
 
 function BlogIndex({
   interviews,
-  query,
-  onQueryChange,
   onSubscribe,
 }: {
   interviews: SidebarInterview[]
-  query: string
-  onQueryChange: (query: string) => void
   onSubscribe: () => void
 }) {
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const subject = params.get("subject") ?? ""
-  const subjects = [...new Set(sortedPosts.flatMap((post) => post.subjects))]
-  const needle = query.trim().toLowerCase()
   const visible = sortedPosts.filter(
-    (post) =>
-      (!subject || post.subjects.includes(subject)) &&
-      [post.title, ...paragraphs(post)].join(" ").toLowerCase().includes(needle),
+    (post) => !subject || post.subjects.includes(subject),
   )
   return (
     <div className="blog-columns">
@@ -153,34 +145,6 @@ function BlogIndex({
             <button type="button" className="blog-button" onClick={onSubscribe}>
               Count me in
             </button>
-          </div>
-        </section>
-        <section>
-          <h2>archives</h2>
-          <div>
-            <label htmlFor="blog-search">Search posts</label>
-            <input
-              id="blog-search"
-              type="search"
-              value={query}
-              onChange={(event) => onQueryChange(event.target.value)}
-            />
-            <label htmlFor="blog-subject">Browse by subject</label>
-            <select
-              id="blog-subject"
-              value={subject}
-              onChange={(event) =>
-                setParams(
-                  event.target.value ? { subject: event.target.value } : {},
-                  { replace: true, preventScrollReset: true },
-                )
-              }
-            >
-              <option value="">All subjects</option>
-              {subjects.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
           </div>
         </section>
         <section>
@@ -200,12 +164,13 @@ function BlogIndex({
         </section>
       </aside>
       <div className="blog-list">
+        {subject && <p className="blog-filter">Filed under: {subject}</p>}
         {visible.map((post) => (
           <PostArticle key={post.slug} post={post} />
         ))}
         {visible.length === 0 && (
           <p className="blog-empty" role="status">
-            No posts match. Try another word or subject.
+            No posts here yet.
           </p>
         )}
       </div>
@@ -222,7 +187,6 @@ export default function Blog({
   interviews: SidebarInterview[]
   onSubscribe: () => void
 }) {
-  const [query, setQuery] = useState("")
   const isIndex = pathname.replace(/\/+$/, "") === "/blog"
   const post = findPost(pathname)
   const BannerTitle = isIndex ? "h1" : "p"
@@ -240,16 +204,11 @@ export default function Blog({
         </BannerTitle>
       </Link>
       <nav className="blog-all" aria-label="Blog">
-        {/* Also clears any search or subject filter on the blog page. */}
-        <Link to="/blog" onClick={() => setQuery("")}>
-          See All Posts
-        </Link>
+        <Link to="/blog">See All Posts</Link>
       </nav>
       {isIndex ? (
         <BlogIndex
           interviews={interviews}
-          query={query}
-          onQueryChange={setQuery}
           onSubscribe={onSubscribe}
         />
       ) : post ? (
