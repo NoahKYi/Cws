@@ -875,7 +875,7 @@ function AboutPage() {
               alt="Noah Yi listening during an interview"
             />
           </div>
-          <figcaption>Change starts with Exploration</figcaption>
+          <figcaption>Noah Yi, interviewer</figcaption>
         </figure>
       </div>
       <div className="blog-end">
