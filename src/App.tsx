@@ -8,9 +8,11 @@ import {
   useLocation,
 } from "react-router"
 import Blog from "./Blog"
+import "./interviews.css"
 import { findPost, paragraphs, posts } from "./posts"
 const heroImage = (size: number) =>
   `${import.meta.env.BASE_URL}images/noah-yi-interviews-imam-ahmed-basheer-${size}.webp`
+const candleLogo = `${import.meta.env.BASE_URL}logo.png`
 const interviewHero768 = heroImage(768)
 const interviewHero1280 = heroImage(1280)
 const interviewHero1920 = heroImage(1920)
@@ -112,6 +114,8 @@ const videos: Video[] = [
 }, **/
 ]
 type Interview = Video & {
+  /** One line for the interview card. The full description shows when featured. */
+  summary: string
   guest: string
   role: string
   episode: string
@@ -123,16 +127,17 @@ const interviews: Interview[] = [
     title: "Buddhism",
     category: "THE INTERVIEW SERIES",
     platform: "YouTube",
-    image:
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=85",
+    image: candleLogo,
     duration: "49:56",
     date: "2026-01-12",
     guest: "Temple Abbot Thich Tinh Nghiem and Mr. Paul Cao",
     role: "Buddhist Practitioners",
     episode: "01",
+    summary:
+      "Enlightenment and the Eightfold Path, explained by those who practice them.",
     topic: "Buddhism",
     description:
-      "Interview with a Buddhist practitioner to understand Enlightenment and the Eightfold Path.  Special thanks to the Temple Abbot Thich Tinh Nghiem for your wisdom and to Paul Cao for the thoughtful translation.",
+      "Interview with a Buddhist practitioner to understand Enlightenment and the Eightfold Path. Special thanks to the Temple Abbot Thich Tinh Nghiem for your wisdom and to Paul Cao for the thoughtful translation.",
     videoUrl: "https://www.youtube.com/watch?v=yO7PIvXIglo&t=91s",
   },
   {
@@ -140,13 +145,14 @@ const interviews: Interview[] = [
     title: "Islam",
     category: "THE INTERVIEW SERIES",
     platform: "YouTube",
-    image:
-      "https://images.unsplash.com/photo-1576110598658-096ae24cdb97?auto=format&fit=crop&w=500&q=85",
+    image: candleLogo,
     duration: "50:23",
     date: "2026-07-11",
     guest: "Mr. Ahmed Basheer",
-    role: "Associate Imam ",
+    role: "Associate Imam",
     episode: "02",
+    summary:
+      "The foundations of Islam, and what its teachings say about suffering and purpose.",
     topic: "Exploring Islam",
     description:
       "In this interview, we explore Islam through historical, cultural, and contemporary perspectives. Associate Imam Mr. Ahmed Basheer discusses the foundations of Islam, its cultural significance, and how Islamic teachings can help us better understand suffering, purpose, and the human experience.",
@@ -157,13 +163,14 @@ const interviews: Interview[] = [
     title: "Christianity",
     category: "THE INTERVIEW SERIES",
     platform: "YouTube",
-    image:
-      "https://images.unsplash.com/photo-1563064097-bf024f348d31?auto=format&fit=crop&w=500&q=85",
+    image: candleLogo,
     duration: "",
     date: "2026-10-12",
     guest: "Michael Chaffin",
     role: "Minister",
     episode: "03",
+    summary:
+      "Understanding Christianity and using it to better our lives.",
     topic: "Exploring Addiction, Salvation, Sin, and more",
     description: "Understanding Christianity and using it to better our lives.",
     videoUrl: "https://www.youtube.com/watch?v=YOUR_VIDEO_ID",
@@ -499,7 +506,11 @@ function Site() {
           </div>
         </div>
       </header>
-      <main className={isJournal ? "page-container blog-main" : "page-container"}>
+      <main
+        className={
+          isJournal || isInterviews ? "page-container blog-main" : "page-container"
+        }
+      >
         {isAbout ? (
           <AboutPage />
         ) : isPrivacy ? (
@@ -688,7 +699,7 @@ function Site() {
                   Watch full interviews on Spotify & Youtube
                 </span>
               </div>
-              <InterviewTimeline
+              <InterviewList
                 interviews={currentInterviews}
                 onPlay={setActiveVideo}
               />
@@ -926,7 +937,8 @@ function AboutPage() {
   )
 }
 
-function InterviewTimeline({
+/** The newest interview you can watch leads; the rest follow as cards. */
+function InterviewList({
   interviews,
   onPlay,
 }: {
@@ -934,65 +946,84 @@ function InterviewTimeline({
   onPlay: (interview: Interview) => void
 }) {
   return (
-    <ol className="interview-timeline">
-      {interviews.map((interview) => (
-        <li className="timeline-entry" key={interview.id}>
-          <div className="timeline-date">
-            <time dateTime={interview.date}>
-              {new Date(`${interview.date}T12:00:00`).toLocaleDateString(
-                "en-US",
-                {
-                  month: "short",
-                  day: "numeric",
-                },
-              )}
-            </time>
-            <span>{interview.date.slice(0, 4)}</span>
-          </div>
-          <span className="timeline-marker" aria-hidden="true" />
-          <button
-            className="interview-card"
-            onClick={() => onPlay(interview)}
-            aria-label={`Watch sample interview: ${interview.title}, with ${interview.guest}`}
+    <ol className="talk-list">
+      {interviews.map((interview, index) => {
+        const available = Boolean(getVideoEmbedUrl(interview))
+        const featured = index === 0 && available
+        return (
+          <li
+            key={interview.id}
+            className={`talk${featured ? " is-featured" : ""}${available ? "" : " is-soon"}`}
           >
-            <div className="interview-portrait">
+            <div className="talk-image">
               <img
                 {...getVideoThumbnail(interview)}
-                sizes="320px"
-                decoding="async"
-                alt={`Episode ${interview.episode}, ${interview.title}: interview with ${interview.guest}, ${interview.role.trim()}`}
+                sizes={featured ? "(max-width: 760px) 100vw, 720px" : "(max-width: 640px) 100vw, 560px"}
+                alt=""
                 loading="lazy"
+                decoding="async"
                 onError={(event) => {
                   event.currentTarget.onerror = null
                   event.currentTarget.srcset = ""
-                  event.currentTarget.src = interview.image
+                  event.currentTarget.src = candleLogo
+                  event.currentTarget.classList.add("is-candle")
                 }}
+                className={available ? undefined : "is-candle"}
               />
-              <span className="interview-play">
-                <Icon name="play" size={18} />
-              </span>
+              {available && (
+                <span className="talk-play">
+                  <Icon name="play" size={featured ? 30 : 22} />
+                </span>
+              )}
+              {interview.duration && (
+                <span className="talk-duration">{interview.duration}</span>
+              )}
             </div>
-            <div className="interview-details">
-              <div className="interview-kicker">
-                <span>EPISODE {interview.episode}</span>
-              </div>
-              <h3>{interview.title}</h3>
-              <p>
-                With {interview.guest} <span>·</span> {interview.role}
+            <div className="talk-copy">
+              <p className="talk-label">
+                {featured ? "Latest interview · " : ""}Episode{" "}
+                {Number(interview.episode)}
               </p>
-              <div className="interview-watch">
-                <span>
-                  Watch conversation <Icon name="arrow" size={15} />
+              <h3>
+                {available ? (
+                  <button
+                    type="button"
+                    onClick={() => onPlay(interview)}
+                    aria-label={`Watch ${interview.title}, with ${interview.guest}`}
+                  >
+                    {interview.title}
+                  </button>
+                ) : (
+                  interview.title
+                )}
+              </h3>
+              <p className="talk-summary">
+                {featured ? interview.description : interview.summary}
+              </p>
+              <p className="talk-guest">
+                {interview.guest}, {interview.role}
+              </p>
+              {available ? (
+                <p className="talk-date">
+                  <time dateTime={interview.date}>
+                    {new Date(`${interview.date}T12:00:00`).toLocaleDateString(
+                      "en-US",
+                      { dateStyle: "long" },
+                    )}
+                  </time>
+                </p>
+              ) : (
+                <p className="talk-soon">Coming soon</p>
+              )}
+              {featured && (
+                <span className="talk-watch" aria-hidden="true">
+                  Watch the interview <Icon name="arrow" size={17} />
                 </span>
-                <span>
-                  {interview.duration}{" "}
-                  <span className="interview-platform">· YouTube</span>
-                </span>
-              </div>
+              )}
             </div>
-          </button>
-        </li>
-      ))}
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -1005,20 +1036,12 @@ function InterviewsPage({
   onPlay: (interview: Interview) => void
 }) {
   return (
-    <section
-      className="interviews-page"
-      aria-labelledby="interviews-page-title"
-    >
-      <Link to="/" className="about-back">
-        <Icon name="arrow" size={16} />
-        Back home
-      </Link>
-      <div className="journal-page-heading">
-        <h1 id="interviews-page-title">
-          The interviews<span className="accent">.</span>
-        </h1>
+    <section className="blog-sheet is-index">
+      <div className="blog-banner talk-banner">
+        <img src={candleLogo} alt="" width={256} height={256} />
+        <h1>The Interviews</h1>
       </div>
-      <InterviewTimeline interviews={interviews} onPlay={onPlay} />
+      <InterviewList interviews={interviews} onPlay={onPlay} />
     </section>
   )
 }
