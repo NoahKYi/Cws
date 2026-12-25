@@ -9,6 +9,7 @@ import {
 } from "react-router"
 import Blog from "./Blog"
 import "./interviews.css"
+import "./clips.css"
 import { findPost, paragraphs, posts } from "./posts"
 const heroImage = (size: number) =>
   `${import.meta.env.BASE_URL}images/noah-yi-interviews-imam-ahmed-basheer-${size}.webp`
@@ -28,6 +29,8 @@ type Video = {
   date: string
   description: string
   videoUrl: string
+  /** The video has black bars above and below; fills them with a blurred copy. */
+  letterboxed?: boolean
 }
 const photos = {
   buddhism:
@@ -53,6 +56,7 @@ const videos: Video[] = [
     date: "2025-05-27",
     description: "What it means to be Enlightened in the Buddhist perspective",
     videoUrl: "https://www.youtube.com/shorts/ImuuoLOsaW8",
+    letterboxed: true,
   },
   {
     id: 2,
@@ -86,7 +90,7 @@ const videos: Video[] = [
     duration: "0:38",
     date: "2026-09-27",
     description:
-      "There is only one true joy that goes beyond 'stuff'. 'the less you have, the more you truly posess'",
+      "There is only one true joy that goes beyond 'stuff'. 'the less you have, the more you truly possess'",
     videoUrl: "https://www.youtube.com/shorts/RCUJn-K2Gac",
   },
   {
@@ -621,57 +625,15 @@ function Site() {
                   Across different platforms
                 </span>
               </div>
-              <div className="video-grid">
-                {visible.map((v) => (
-                  <button
-                    className={
-                      isVerticalVideo(v)
-                        ? "video-card is-vertical"
-                        : "video-card"
-                    }
-                    key={v.id}
-                    onClick={() => setActiveVideo(v)}
-                  >
-                    <div className="video-image">
-                      <img
-                        {...getVideoThumbnail(v)}
-                        sizes="(max-width: 540px) 50vw, (max-width: 1050px) 33vw, 240px"
-                        decoding="async"
-                        alt={
-                          v.description
-                            ? `${v.title}: ${v.description} (${v.platform} clip)`
-                            : `${v.title} (${v.platform} clip)`
-                        }
-                        loading="lazy"
-                        onError={(event) => {
-                          event.currentTarget.onerror = null
-                          event.currentTarget.srcset = ""
-                          event.currentTarget.src = v.image
-                        }}
-                      />
-                      <span className="card-play">
-                        <Icon name="play" size={20} />
-                      </span>
-                      <span className="duration">{v.duration}</span>
-                    </div>
-                    <div className="video-category">
-                      {v.category}
-                      <Icon name="diagonal" size={14} />
-                    </div>
-                    <h3>{v.title}</h3>
-                    <p>
-                      {new Date(`${v.date}T12:00:00`).toLocaleDateString(
-                        "en-US",
-                        {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        },
-                      )}
-                    </p>
-                  </button>
+              <ul className="clip-row">
+                {visible.map((clip) => (
+                  <ClipCard
+                    key={clip.id}
+                    clip={clip}
+                    onPlay={() => setActiveVideo(clip)}
+                  />
                 ))}
-              </div>
+              </ul>
               {videos.length > 5 && (
                 <div className="view-all">
                   <button
@@ -934,6 +896,49 @@ function AboutPage() {
         </div>
       </div>
     </section>
+  )
+}
+
+function ClipCard({ clip, onPlay }: { clip: Video; onPlay: () => void }) {
+  const image = {
+    ...getVideoThumbnail(clip),
+    sizes: "240px",
+    loading: "lazy" as const,
+    decoding: "async" as const,
+    onError: (event: React.SyntheticEvent<HTMLImageElement>) => {
+      event.currentTarget.onerror = null
+      event.currentTarget.srcset = ""
+      event.currentTarget.src = clip.image
+    },
+  }
+  return (
+    <li className={clip.letterboxed ? "clip is-letterboxed" : "clip"}>
+      <div className="clip-image">
+        {clip.letterboxed && <img {...image} alt="" className="clip-blur" />}
+        <img {...image} alt="" className="clip-photo" />
+        <span className="clip-play">
+          <Icon name="play" size={18} />
+        </span>
+        <span className="clip-duration">{clip.duration}</span>
+      </div>
+      <p className="clip-label">{clip.category}</p>
+      <h3>
+        <button
+          type="button"
+          onClick={onPlay}
+          aria-label={`Watch clip: ${clip.title}`}
+        >
+          {clip.title}
+        </button>
+      </h3>
+      <time dateTime={clip.date}>
+        {new Date(`${clip.date}T12:00:00`).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })}
+      </time>
+    </li>
   )
 }
 
