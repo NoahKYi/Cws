@@ -7,6 +7,8 @@ import {
   ScrollRestoration,
   useLocation,
 } from "react-router"
+import Blog from "./Blog"
+import { findPost, paragraphs, posts } from "./posts"
 const heroImage = (size: number) =>
   `${import.meta.env.BASE_URL}images/noah-yi-interviews-imam-ahmed-basheer-${size}.webp`
 const interviewHero768 = heroImage(768)
@@ -167,22 +169,6 @@ const interviews: Interview[] = [
     videoUrl: "https://www.youtube.com/watch?v=YOUR_VIDEO_ID",
   },
 ]
-const posts = [
-  {
-    title: "Behind the Scenes",
-    category: "PERSONAL NOTES",
-    image: photos.islam,
-    date: "August 1, 2026",
-    time: "5 min read",
-    intro: "I want to begin by appreciating you for reading.",
-    body: [
-      "We usually begin by researching the Religion beforehand through reading their scripture",
-      "Afterwards, we begin contacting different religious institutions about an interview (this step is the hardest part as there aren't many throughout Arizona)",
-      "And finally, we take the interview and edit it. My favorite part is finding the clips. We usually look for clips that can have the most impact on people's lives",
-    ],
-  },
-]
-
 function parseYouTubeVideoId(videoUrl: string) {
   if (videoUrl.includes("YOUR_VIDEO_ID")) return null
 
@@ -391,7 +377,8 @@ function Modal({
 function Site() {
   const { pathname } = useLocation()
   const isAbout = pathname === "/about"
-  const isJournal = pathname === "/blog"
+  const isJournal = /^\/blog(\/|$)/.test(pathname)
+  const postTitle = isJournal ? findPost(pathname)?.title : undefined
   const isInterviews = pathname === "/interviews"
   const isPrivacy = pathname === "/privacy"
   const isTerms = pathname === "/terms"
@@ -400,7 +387,7 @@ function Site() {
     document.title = isAbout
       ? "About Us · Coping with Suffering"
       : isJournal
-        ? "Blog · Coping with Suffering"
+        ? `${postTitle ?? "Blog"} · Coping with Suffering`
         : isInterviews
           ? "Interviews · Coping with Suffering"
           : isPrivacy
@@ -408,12 +395,9 @@ function Site() {
             : isTerms
               ? "Terms of Service · Coping with Suffering"
               : "Coping with Suffering"
-  }, [isAbout, isJournal, isInterviews, isPrivacy, isTerms])
+  }, [isAbout, isJournal, postTitle, isInterviews, isPrivacy, isTerms])
   const [showAll, setShowAll] = useState(false)
   const [activeVideo, setActiveVideo] = useState<Video | null>(null)
-  const [activePost, setActivePost] = useState<typeof posts[number] | null>(
-    null,
-  )
   const [subscribeOpen, setSubscribeOpen] = useState(false)
   const [email, setEmail] = useState("")
   const [subscribed, setSubscribed] = useState(false)
@@ -515,7 +499,7 @@ function Site() {
           </div>
         </div>
       </header>
-      <main className="page-container">
+      <main className={isJournal ? "page-container blog-main" : "page-container"}>
         {isAbout ? (
           <AboutPage />
         ) : isPrivacy ? (
@@ -528,7 +512,11 @@ function Site() {
             onPlay={setActiveVideo}
           />
         ) : isJournal ? (
-          <JournalPage onOpenPost={setActivePost} />
+          <Blog
+            pathname={pathname}
+            interviews={currentInterviews}
+            onSubscribe={() => setSubscribeOpen(true)}
+          />
         ) : (
           <>
             <section className="hero hero-landing" aria-labelledby="hero-title">
@@ -820,29 +808,6 @@ function Site() {
           </div>
         </Modal>
       )}
-      {activePost && (
-        <Modal title={activePost.title} onClose={() => setActivePost(null)}>
-          <img
-            className="article-cover"
-            src={activePost.image}
-            width={900}
-            height={600}
-            decoding="async"
-            alt={`Cover image for the journal post "${activePost.title}"`}
-          />
-          <article className="modal-content article-content">
-            <div className="eyebrow muted">
-              {activePost.category} · {activePost.time}
-            </div>
-            <h2>{activePost.title}</h2>
-            <span className="article-date">Noah Yi · {activePost.date}</span>
-            <p className="article-intro">{activePost.intro}</p>
-            {activePost.body.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </article>
-        </Modal>
-      )}
       {subscribeOpen && (
         <Modal title="Stay in the loop" onClose={() => setSubscribeOpen(false)}>
           <div className="modal-content subscribe-content">
@@ -957,61 +922,6 @@ function AboutPage() {
           </Link>
         </div>
       </div>
-    </section>
-  )
-}
-
-function JournalPage({
-  onOpenPost,
-}: {
-  onOpenPost: (post: typeof posts[number]) => void
-}) {
-  return (
-    <section className="journal-page" aria-labelledby="journal-title">
-      <Link to="/" className="about-back">
-        <Icon name="arrow" size={16} />
-        Back home
-      </Link>
-      <div className="journal-page-heading">
-        <h1 id="journal-title">
-          The blog<span className="accent">.</span>
-        </h1>
-      </div>
-      <ol className="journal-menu">
-        {posts.map((post, index) => (
-          <li key={post.title}>
-            <button
-              className="journal-menu-item"
-              onClick={() => onOpenPost(post)}
-            >
-              <span className="journal-menu-index">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="journal-menu-image">
-                <img
-                  src={post.image}
-                  alt={`Cover image for "${post.title}"`}
-                  width={900}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="journal-menu-copy">
-                <span className="video-category">{post.category}</span>
-                <h2>{post.title}</h2>
-                <p>{post.intro}</p>
-              </div>
-              <span className="post-meta journal-menu-meta">
-                {post.date}
-                <span>·</span>
-                {post.time}
-                <Icon name="arrow" size={17} />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
     </section>
   )
 }
@@ -1236,6 +1146,7 @@ function SeoData() {
   const youtubeVideos = [...interviews, ...videos].filter((video) =>
     parseYouTubeVideoId(video.videoUrl),
   )
+  const post = findPost(pathname)
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1258,6 +1169,19 @@ function SeoData() {
         width: 1920,
         height: 1080,
       },
+      ...(post
+        ? [
+            {
+              "@type": "BlogPosting",
+              headline: post.title,
+              description: paragraphs(post)[0],
+              image: post.image,
+              datePublished: post.date,
+              author: { "@type": "Person", name: post.author },
+              url: `${SITE_URL}/blog/${post.slug}`,
+            },
+          ]
+        : []),
       ...youtubeVideos.map((video) => {
         const id = parseYouTubeVideoId(video.videoUrl)
         return {
@@ -1288,6 +1212,7 @@ const router = createBrowserRouter([
   { path: "/", Component: Site },
   { path: "/about", Component: Site },
   { path: "/blog", Component: Site },
+  { path: "/blog/:slug", Component: Site },
   { path: "/interviews", Component: Site },
   { path: "/privacy", Component: Site },
   { path: "/terms", Component: Site },
