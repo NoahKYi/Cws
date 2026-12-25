@@ -529,7 +529,6 @@ function Site() {
         ) : isJournal ? (
           <Blog
             pathname={pathname}
-            interviews={currentInterviews}
             onSubscribe={() => setSubscribeOpen(true)}
           />
         ) : (
