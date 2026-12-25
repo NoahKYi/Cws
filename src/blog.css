@@ -1,8 +1,10 @@
-main.page-container.blog-main {
+:root {
   --gold: #ffc53d;
   --rule: #d9d8d2;
   --link: #b93a26;
   --read: Literata, Georgia, serif;
+}
+main.page-container.blog-main {
   max-width: none;
   padding: 0;
   background: #fff radial-gradient(#c9c8c1 0.8px, transparent 1px) 0 0/11px 11px;
