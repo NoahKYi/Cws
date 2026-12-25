@@ -44,7 +44,6 @@ const photos = {
     "https://images.unsplash.com/photo-1551291420-91160f3d4961?auto=format&fit=crop&w=900&q=85",
   buddhism2:
     "https://images.unsplash.com/photo-1544486961-bf701528b823?auto=format&fit=crop&w=900&q=85",
-  me: "https://images.unsplash.com/photo-1544486961-bf701528b823?auto=format&fit=crop&w=900&q=85",
 }
 const videos: Video[] = [
   {
@@ -867,13 +866,15 @@ function AboutPage() {
           <p className="about-handle">@hello_noah101 on Instagram</p>
         </div>
         <figure>
-          <img
-            src={photos.me}
-            width={900}
-            height={600}
-            decoding="async"
-            alt="A film camera, an espresso cup, iced coffee and a phone on a wooden café table"
-          />
+          <div className="about-portrait">
+            <img
+              src={interviewHero1920}
+              width={1920}
+              height={1080}
+              decoding="async"
+              alt="Noah Yi listening during an interview"
+            />
+          </div>
           <figcaption>Change starts with Exploration</figcaption>
         </figure>
       </div>
@@ -1245,7 +1246,6 @@ function usePreloadImages() {
     const urls = [
       interviewHero1280,
       interviewHero1920,
-      photos.me,
       ...posts.map((post) => post.image),
       ...[...videos, ...interviews].map(getVideoThumbnailUrl),
     ]

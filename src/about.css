@@ -6,10 +6,11 @@
 .about-button:hover { background: var(--ink); color: var(--gold); }
 .about-story .about-handle { margin: 14px 0 0; color: #6b6c66; font: 400 14px/1.6 Lexend, sans-serif; }
 .about-story figure { margin: 0; }
-.about-story figure img { height: auto; aspect-ratio: 4/5; }
+/* Crops the 1920x1080 interview photo to Noah: 480x600, starting at 140,240. */
+.about-portrait { position: relative; overflow: hidden; aspect-ratio: 4/5; }
+.about-portrait img { position: absolute; top: -40%; left: -29.17%; width: 400%; max-width: none; height: auto; }
 .about-story figcaption { padding-top: 10px; color: #55564f; font-size: 16px; font-style: italic; }
 
 @media (max-width: 760px) {
   .about-story { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .about-story figure img { aspect-ratio: 3/2; }
 }
