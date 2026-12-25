@@ -7,7 +7,7 @@
 main.page-container.blog-main {
   max-width: none;
   padding: 0;
-  background: #fff radial-gradient(#c9c8c1 0.8px, transparent 1px) 0 0/11px 11px;
+  background: #fff;
 }
 .blog-sheet { max-width: 1040px; min-height: 100%; margin: auto; padding: 20px 20px 64px; background: #fff; font: 18px/1.8 var(--read); }
 .blog-sheet :is(h1, h2, p) { margin: 0; }

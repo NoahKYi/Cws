@@ -10,6 +10,7 @@ import {
 import Blog from "./Blog"
 import "./interviews.css"
 import "./clips.css"
+import "./about.css"
 import { findPost, paragraphs, posts } from "./posts"
 const heroImage = (size: number) =>
   `${import.meta.env.BASE_URL}images/noah-yi-interviews-imam-ahmed-basheer-${size}.webp`
@@ -512,7 +513,7 @@ function Site() {
       </header>
       <main
         className={
-          isJournal || isInterviews ? "page-container blog-main" : "page-container"
+          isJournal || isInterviews || isAbout ? "page-container blog-main" : "page-container"
         }
       >
         {isAbout ? (
@@ -836,20 +837,16 @@ function Site() {
 
 function AboutPage() {
   return (
-    <section className="about-page" aria-labelledby="about-title">
-      <Link to="/#videos" className="about-back">
-        <Icon name="arrow" size={16} />
-        Back to the videos
-      </Link>
-      <div className="about-page-grid">
-        <div className="about-page-copy">
-          <div className="eyebrow muted"></div>
-          <h1 id="about-title">
-            About Coping With Suffering<span className="accent">.</span>
-          </h1>
-          <p className="about-lead">
-            An Uber Driver, Painter, and Construction Worker
-          </p>
+    <section className="blog-sheet is-index">
+      <div className="blog-banner">
+        <img src={candleLogo} alt="" width={256} height={256} />
+        <h1>About Us</h1>
+      </div>
+      <div className="about-story">
+        <div>
+          <h2 className="blog-title">
+            <span>An Uber Driver, Painter, and Construction Worker</span>
+          </h2>
           <p>
             What do these all have in common? Our society places an
             unprecedented weight on 'figuring it out yourself', but that's not
@@ -859,16 +856,17 @@ function AboutPage() {
             these interviews, we hope you can find peace.
           </p>
           <p>
-            Thank you for watching. Please contact me @ yinoah8@gmail.com if you
-            have any questions or would like to be interviewed. Special thanks
-            to Lawrence Yi for editing and filming.
+            Thank you for watching. Please contact me @{" "}
+            <a href="mailto:yinoah8@gmail.com">yinoah8@gmail.com</a> if you have
+            any questions or would like to be interviewed. Special thanks to
+            Lawrence Yi for editing and filming.
           </p>
-          <a className="primary-button" href="mailto:yinoah8@gmail.com">
+          <a className="about-button" href="mailto:yinoah8@gmail.com">
             Let’s make something <Icon name="arrow" size={17} />
           </a>
-          <p className="about-demo-note">@hello_noah101 on Instagram</p>
+          <p className="about-handle">@hello_noah101 on Instagram</p>
         </div>
-        <figure className="about-page-image">
+        <figure>
           <img
             src={photos.me}
             width={900}
@@ -879,20 +877,12 @@ function AboutPage() {
           <figcaption>Change starts with Exploration</figcaption>
         </figure>
       </div>
-      <div className="about-explore">
-        <div>
-          <div className="eyebrow muted">THERE’S MORE TO EXPLORE</div>
-        </div>
-        <div className="about-explore-links">
-          <Link to="/#videos">
-            The videos <Icon name="diagonal" size={17} />
-          </Link>
-          <Link to="/blog">
-            The blog <Icon name="diagonal" size={17} />
-          </Link>
-          <Link to="/interviews">
-            The interviews <Icon name="diagonal" size={17} />
-          </Link>
+      <div className="blog-end">
+        <h2>There’s more to explore</h2>
+        <div className="blog-links">
+          <Link to="/#videos">The videos</Link>
+          <Link to="/interviews">The interviews</Link>
+          <Link to="/blog">The blog</Link>
         </div>
       </div>
     </section>
