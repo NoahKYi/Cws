@@ -4,7 +4,6 @@
 .clip.is-letterboxed .clip-photo { position: relative; clip-path: inset(22% 0); }
 .clip-blur { position: absolute; inset: 0; transform: scale(2); filter: blur(14px) brightness(0.75); }
 .clip-play { position: absolute; left: 10px; bottom: 10px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--ink); }
-.clip-play svg { margin-left: 2px; }
 .clip-duration { position: absolute; right: 10px; bottom: 10px; padding: 2px 7px; background: #161814e0; color: #fff; font-size: 13px; font-weight: 500; line-height: 1.5; }
 .clip .clip-label { margin: 0 0 3px; color: var(--link); font-size: 13px; font-weight: 500; line-height: 1.5; }
 .clip h3 { margin: 0 0 4px; font-size: 19px; font-weight: 400; line-height: 1.25; }

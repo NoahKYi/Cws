@@ -4,7 +4,6 @@
 .talk-image { position: relative; overflow: hidden; aspect-ratio: 16/9; background: var(--ink); }
 .talk-image .is-candle { object-fit: contain; padding: 18px 0 0; }
 .talk-play { position: absolute; left: 14px; bottom: 14px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--gold); color: var(--ink); }
-.talk-play svg { margin-left: 2px; }
 .talk-duration { position: absolute; right: 12px; bottom: 12px; padding: 3px 8px; background: #161814e0; color: #fff; font: 500 13px/1.5 Lexend, sans-serif; }
 
 .talk-copy { padding-top: 16px; }

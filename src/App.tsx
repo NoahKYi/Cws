@@ -44,7 +44,6 @@ const photos = {
     "https://images.unsplash.com/photo-1551291420-91160f3d4961?auto=format&fit=crop&w=900&q=85",
   buddhism2:
     "https://images.unsplash.com/photo-1544486961-bf701528b823?auto=format&fit=crop&w=900&q=85",
-  me: "https://images.unsplash.com/photo-1544486961-bf701528b823?auto=format&fit=crop&w=900&q=85",
 }
 const videos: Video[] = [
   {
@@ -307,7 +306,7 @@ function Icon({
       ) : name === "diagonal" ? (
         <path d="M6 18 18 6M6 6h12v12" />
       ) : name === "play" ? (
-        <path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none" />
+        <path d="m7 5 11 7-11 7Z" fill="currentColor" stroke="none" />
       ) : name === "search" ? (
         <>
           <circle cx="10.5" cy="10.5" r="6.5" />
@@ -864,17 +863,28 @@ function AboutPage() {
           <a className="about-button" href="mailto:yinoah8@gmail.com">
             Let’s make something <Icon name="arrow" size={17} />
           </a>
-          <p className="about-handle">@hello_noah101 on Instagram</p>
+          <p className="about-handle">
+            <a
+              href="https://www.instagram.com/noahyiii/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              @noahyiii
+            </a>{" "}
+            on Instagram
+          </p>
         </div>
         <figure>
-          <img
-            src={photos.me}
-            width={900}
-            height={600}
-            decoding="async"
-            alt="A film camera, an espresso cup, iced coffee and a phone on a wooden café table"
-          />
-          <figcaption>Change starts with Exploration</figcaption>
+          <div className="about-portrait">
+            <img
+              src={interviewHero1920}
+              width={1920}
+              height={1080}
+              decoding="async"
+              alt="Noah Yi listening during an interview"
+            />
+          </div>
+          <figcaption>Noah Yi, interviewer</figcaption>
         </figure>
       </div>
       <div className="blog-end">
@@ -1245,7 +1255,6 @@ function usePreloadImages() {
     const urls = [
       interviewHero1280,
       interviewHero1920,
-      photos.me,
       ...posts.map((post) => post.image),
       ...[...videos, ...interviews].map(getVideoThumbnailUrl),
     ]
