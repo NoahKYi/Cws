@@ -17,19 +17,34 @@ const formatDate = (date: string) =>
 const readingTime = (post: Post) =>
   Math.max(1, Math.round(paragraphs(post).join(" ").split(/\s+/).length / 220))
 
-function PostArticle({ post, full = false }: { post: Post; full?: boolean }) {
-  const Title = full ? "h1" : "h2"
+function PostCard({ post }: { post: Post }) {
+  return (
+    <article className="blog-card">
+      <div>
+        <p className="blog-card-subject">{post.subjects[0]}</p>
+        <h2>
+          <Link to={`/blog/${post.slug}`}>{post.title}</Link>
+        </h2>
+        <p className="blog-card-summary">
+          {post.summary ?? paragraphs(post)[0]}
+        </p>
+        <p className="blog-card-meta">
+          By {post.author} ·{" "}
+          <time dateTime={post.date}>{formatDate(post.date)}</time> ·{" "}
+          {readingTime(post)} min read
+        </p>
+      </div>
+      <img src={post.image} alt="" width={900} height={600} decoding="async" />
+    </article>
+  )
+}
+
+function PostArticle({ post }: { post: Post }) {
   return (
     <article className="blog-post">
-      <Title className="blog-title">
-        <span>
-          {full ? (
-            post.title
-          ) : (
-            <Link to={`/blog/${post.slug}`}>{post.title}</Link>
-          )}
-        </span>
-      </Title>
+      <h1 className="blog-title">
+        <span>{post.title}</span>
+      </h1>
       <p className="blog-byline">
         By {post.author} · <time dateTime={post.date}>{formatDate(post.date)}</time>{" "}
         · {readingTime(post)} min read
@@ -46,9 +61,9 @@ function PostArticle({ post, full = false }: { post: Post; full?: boolean }) {
         {post.body.map((block, index) =>
           typeof block === "string" ? (
             <p key={index}>{block}</p>
-          ) : full ? (
+          ) : (
             <blockquote key={index}>{block.quote}</blockquote>
-          ) : null,
+          ),
         )}
       </div>
     </article>
@@ -96,7 +111,7 @@ function PostPage({
 }) {
   return (
     <div className="blog-single">
-      <PostArticle post={post} full />
+      <PostArticle post={post} />
       <div className="blog-signup">
         <h2>stay in the loop</h2>
         <p>New interviews and clips, sent to you directly.</p>
@@ -164,9 +179,13 @@ function BlogIndex({
         </section>
       </aside>
       <div className="blog-list">
-        {subject && <p className="blog-filter">Filed under: {subject}</p>}
+        {subject && (
+          <p className="blog-filter">
+            Filed under: {subject} <Link to="/blog">Clear</Link>
+          </p>
+        )}
         {visible.map((post) => (
-          <PostArticle key={post.slug} post={post} />
+          <PostCard key={post.slug} post={post} />
         ))}
         {visible.length === 0 && (
           <p className="blog-empty" role="status">
@@ -191,7 +210,7 @@ export default function Blog({
   const post = findPost(pathname)
   const BannerTitle = isIndex ? "h1" : "p"
   return (
-    <div className="blog-sheet">
+    <div className={isIndex ? "blog-sheet is-index" : "blog-sheet"}>
       <Link className="blog-banner" to="/blog" aria-label="The blog">
         <img
           src={`${import.meta.env.BASE_URL}logo.png`}
@@ -203,9 +222,11 @@ export default function Blog({
           The <em>Blog</em>
         </BannerTitle>
       </Link>
-      <nav className="blog-all" aria-label="Blog">
-        <Link to="/blog">See All Posts</Link>
-      </nav>
+      {!isIndex && (
+        <nav className="blog-all" aria-label="Blog">
+          <Link to="/blog">See All Posts</Link>
+        </nav>
+      )}
       {isIndex ? (
         <BlogIndex
           interviews={interviews}

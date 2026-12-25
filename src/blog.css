@@ -9,7 +9,6 @@ main.page-container.blog-main {
 }
 .blog-sheet { max-width: 1040px; min-height: 100%; margin: auto; padding: 20px 20px 64px; background: #fff; font: 18px/1.8 var(--read); }
 .blog-sheet :is(h1, h2, p) { margin: 0; }
-.blog-sheet .blog-title a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 
 .blog-banner { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 4vw, 40px); min-height: 150px; padding: 20px; background: var(--gold); }
 .blog-banner img { width: clamp(68px, 10vw, 104px); height: auto; flex: none; padding: 8px 8px 0; background: var(--ink); }
@@ -22,7 +21,19 @@ main.page-container.blog-main {
 .blog-columns { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 38px; align-items: start; }
 .blog-single { max-width: 720px; margin: auto; }
 
-.blog-post + .blog-post { margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--rule); }
+.is-index .blog-banner { margin-bottom: 32px; }
+.blog-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: start; padding: 28px 0; border-bottom: 1px solid var(--rule); }
+.blog-card:first-of-type { padding-top: 0; }
+.blog-card h2 { font: 700 26px/1.25 var(--read); }
+.blog-card h2 a::after { content: ""; position: absolute; inset: 0; }
+.blog-card:hover h2 { color: #5f605a; }
+.blog-card img { height: auto; aspect-ratio: 3/2; }
+.blog-card .blog-card-subject { margin-bottom: 6px; color: var(--link); font: 500 13px/1.4 Lexend, sans-serif; }
+.blog-card .blog-card-summary { display: -webkit-box; margin: 8px 0 12px; overflow: hidden; color: #55564f; font-size: 17px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.blog-card .blog-card-meta { color: #6b6c66; font: 400 13px/1.5 Lexend, sans-serif; }
+/* The newest post leads the page. */
+.blog-card:first-of-type { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.blog-card:first-of-type h2 { font-size: clamp(28px, 3.4vw, 36px); line-height: 1.18; }
 .blog-title { font: 300 clamp(27px, 4.4vw, 40px)/1.5 Lexend, sans-serif; }
 .blog-title span { background: var(--gold); padding: 0.08em 0.28em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .blog-sheet .blog-byline { margin: 26px 0 24px; padding: 12px 0 0 24px; border-top: 1px solid var(--rule); color: #6b6c66; font: 500 13px/1.5 Lexend, sans-serif; }
@@ -32,6 +43,7 @@ main.page-container.blog-main {
 .blog-body blockquote { clear: both; position: relative; margin: 36px 0; padding: 4px 0 4px 74px; font-size: 23px; font-style: italic; line-height: 1.6; }
 .blog-body blockquote::before { content: "\201C"; position: absolute; left: 0; top: -6px; color: var(--gold); font: 700 118px/1 "Playfair Display", Georgia, serif; }
 .blog-sheet .blog-filter { margin-bottom: 20px; color: #6b6c66; font: 500 15px/1.5 Lexend, sans-serif; }
+.blog-filter a { margin-left: 8px; color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
 .blog-empty { color: #6b6c66; font-style: italic; }
 
 .blog-button { min-height: 44px; padding: 0 20px; background: var(--gold); font: 600 14px Lexend, sans-serif; }
@@ -63,5 +75,10 @@ main.page-container.blog-main {
   .blog-body blockquote::before { font-size: 92px; }
 }
 @media (max-width: 480px) {
+  .blog-card { grid-template-columns: minmax(0, 1fr) 104px; gap: 16px; padding: 22px 0; }
+  .blog-card h2 { font-size: 20px; }
+  .blog-card img { aspect-ratio: 1; }
+  .blog-card:first-of-type { grid-template-columns: minmax(0, 1fr); }
+  .blog-card:first-of-type img { order: -1; aspect-ratio: 3/2; }
   .blog-body .blog-cover { float: none; width: 100%; aspect-ratio: 3/2; margin: 0 0 24px; }
 }

@@ -8,6 +8,8 @@ export type Post = {
   subjects: string[]
   image: string
   imageAlt: string
+  /** Optional teaser for the blog page card. Defaults to the first paragraph. */
+  summary?: string
   /** A string is a paragraph. { quote: "..." } is a large pull quote. */
   body: (string | { quote: string })[]
 }
