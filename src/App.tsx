@@ -306,7 +306,7 @@ function Icon({
       ) : name === "diagonal" ? (
         <path d="M6 18 18 6M6 6h12v12" />
       ) : name === "play" ? (
-        <path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none" />
+        <path d="m7 5 11 7-11 7Z" fill="currentColor" stroke="none" />
       ) : name === "search" ? (
         <>
           <circle cx="10.5" cy="10.5" r="6.5" />
