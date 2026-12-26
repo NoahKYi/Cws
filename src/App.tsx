@@ -562,9 +562,9 @@ function Site() {
                   shorts, and in-depth
                   <br className="desktop-break" /> analyses.
                 </p>
-                <a className="primary-button" href="#videos">
+                <Link className="primary-button" to="/interviews">
                   Explore the videos <Icon name="arrow" size={18} />
-                </a>
+                </Link>
                 <div className="hero-social">
                   <a
                     href="https://www.youtube.com/@copingwithsuffering "
