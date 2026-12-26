@@ -106,3 +106,18 @@ input,select,textarea{font-size:16px!important}
 @media(max-width:350px){
 .hero-landing>.landing-image{object-position:78% center}
 }
+/* Wide screens: the menu is the four page links, large and clear. */
+@media(min-width:761px){
+.site-header .header-actions{display:none}
+.site-header .main-nav{align-self:stretch;gap:clamp(30px,3.6vw,56px)}
+.site-header .main-nav a{display:flex;align-items:center;padding:0 2px;font-size:18px}
+.site-header .main-nav a:hover{color:var(--gold)}
+.site-header .main-nav a.nav-active{color:var(--gold);box-shadow:inset 0 -4px var(--gold)}
+}
+/* Narrow screens: "Stay in the loop" and the menu icon, which opens the links. */
+@media(max-width:760px){
+.site-header .main-nav:not(.is-open){display:none}
+.site-header .mobile-toggle{display:flex!important}
+.site-header .main-nav.is-open{position:absolute;top:60px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:clamp(14px,5vw,22px);padding:15px 16px;border-bottom:1px solid #ffffff14}
+.site-header .main-nav.is-open a{font-size:14px;padding:12px 0;white-space:nowrap}
+}
