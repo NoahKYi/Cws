@@ -607,26 +607,6 @@ function Site() {
                   </a>
                 </div>
               </div>
-              <button
-                className="landing-feature"
-                onClick={() => setActiveVideo(latestInterview)}
-                aria-label={`Watch our latest interview: ${latestInterview.title}`}
-              >
-                <span className="landing-feature-play">
-                  <Icon name="play" size={22} />
-                </span>
-                <span className="landing-feature-copy">
-                  <span className="landing-feature-label">
-                    LATEST INTERVIEW
-                    {latestInterview.duration &&
-                      ` · ${latestInterview.duration}`}
-                  </span>
-                  <span className="landing-feature-title">
-                    {latestInterview.title}
-                  </span>
-                </span>
-                <Icon name="diagonal" size={18} />
-              </button>
             </section>
             <section className="topics" aria-labelledby="topics-title">
               <h2 id="topics-title">What’s on your mind?</h2>

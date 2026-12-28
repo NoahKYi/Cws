@@ -25,7 +25,6 @@ main .hero-landing .hero-social svg { width: 23px; height: 23px; }
 .footer-help a { padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 760px) {
-  main .hero-landing .landing-feature { display: none; }
   main .hero.hero-landing { min-height: 0; padding-bottom: 40px; }
 }
 @media (max-width: 540px) {
