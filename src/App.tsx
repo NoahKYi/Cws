@@ -11,6 +11,7 @@ import Blog from "./Blog"
 import "./interviews.css"
 import "./clips.css"
 import "./about.css"
+import "./home.css"
 import { findPost, paragraphs, posts } from "./posts"
 const heroImage = (size: number) =>
   `${import.meta.env.BASE_URL}images/noah-yi-interviews-imam-ahmed-basheer-${size}.webp`
@@ -32,6 +33,8 @@ type Video = {
   videoUrl: string
   /** The video has black bars above and below; fills them with a blurred copy. */
   letterboxed?: boolean
+  /** Adds a topic button for this clip under "Some Clips" on the homepage. */
+  topic?: string
 }
 const photos = {
   buddhism:
@@ -49,6 +52,7 @@ const videos: Video[] = [
   {
     id: 1,
     title: "Traits of Enlightenment",
+    topic: "Finding peace",
     category: "Buddhism",
     platform: "YouTube",
     image: photos.buddhism,
@@ -61,6 +65,7 @@ const videos: Video[] = [
   {
     id: 2,
     title: "Islam & Action",
+    topic: "Taking action",
     category: "Islam",
     platform: "YouTube",
     image: photos.islam,
@@ -73,6 +78,7 @@ const videos: Video[] = [
   {
     id: 3,
     title: "Forgiveness",
+    topic: "Forgiving someone",
     category: "Islam",
     platform: "YouTube",
     image: photos.islam2,
@@ -84,6 +90,7 @@ const videos: Video[] = [
   {
     id: 4,
     title: "On Materialism",
+    topic: "Letting go",
     category: "Buddhism",
     platform: "YouTube",
     image: photos.buddhism,
@@ -96,6 +103,7 @@ const videos: Video[] = [
   {
     id: 5,
     title: "On Living Life",
+    topic: "What matters in life",
     category: "Buddhism",
     platform: "YouTube",
     image: photos.buddhism2,
@@ -557,14 +565,21 @@ function Site() {
                   <em>Peace</em>
                 </h1>
                 <p>
-                  Understanding addiction, trauma, pain through all contexts
-                  <br className="desktop-break" /> A home for our interviews,
-                  shorts, and in-depth
-                  <br className="desktop-break" /> analyses.
+                  Understanding all kinds of suffering through a religious
+                  lens.
                 </p>
-                <Link className="primary-button" to="/interviews">
-                  Explore the videos <Icon name="arrow" size={18} />
-                </Link>
+                <div className="hero-actions">
+                  <button
+                    type="button"
+                    className="hero-watch"
+                    onClick={() => setActiveVideo(latestInterview)}
+                  >
+                    <Icon name="play" size={20} /> Watch the latest interview
+                  </button>
+                  <Link className="hero-all" to="/interviews">
+                    See all interviews
+                  </Link>
+                </div>
                 <div className="hero-social">
                   <a
                     href="https://www.youtube.com/@copingwithsuffering "
@@ -592,26 +607,6 @@ function Site() {
                   </a>
                 </div>
               </div>
-              <button
-                className="landing-feature"
-                onClick={() => setActiveVideo(latestInterview)}
-                aria-label={`Watch our latest interview: ${latestInterview.title}`}
-              >
-                <span className="landing-feature-play">
-                  <Icon name="play" size={22} />
-                </span>
-                <span className="landing-feature-copy">
-                  <span className="landing-feature-label">
-                    LATEST INTERVIEW
-                    {latestInterview.duration &&
-                      ` · ${latestInterview.duration}`}
-                  </span>
-                  <span className="landing-feature-title">
-                    {latestInterview.title}
-                  </span>
-                </span>
-                <Icon name="diagonal" size={18} />
-              </button>
             </section>
             <section className="videos-section" id="videos">
               <div className="section-heading">
@@ -623,6 +618,19 @@ function Site() {
                 <span className="section-aside">
                   Across different platforms
                 </span>
+              </div>
+              <div className="topics">
+                <ul aria-label="Clips by topic">
+                  {videos
+                    .filter((clip) => clip.topic)
+                    .map((clip) => (
+                      <li key={clip.id}>
+                        <button type="button" onClick={() => setActiveVideo(clip)}>
+                          {clip.topic}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
               </div>
               <ul className="clip-row">
                 {visible.map((clip) => (
@@ -663,6 +671,7 @@ function Site() {
               <InterviewList
                 interviews={currentInterviews}
                 onPlay={setActiveVideo}
+                compact
               />
             </section>
             <section className="newsletter">
@@ -687,6 +696,14 @@ function Site() {
         )}
       </main>
       <footer className="site-footer-wrap">
+        <p className="footer-help">
+          <b>Need help now?</b> In the US, <a href="tel:988">call</a> or{" "}
+          <a href="sms:988">text</a> 988, any time. Elsewhere,{" "}
+          <a href="https://findahelpline.com" target="_blank" rel="noreferrer">
+            find a helpline
+          </a>
+          .
+        </p>
         <div className="site-footer">
           <Link
             to="/"
@@ -945,12 +962,15 @@ function ClipCard({ clip, onPlay }: { clip: Video; onPlay: () => void }) {
 function InterviewList({
   interviews,
   onPlay,
+  compact = false,
 }: {
   interviews: Interview[]
   onPlay: (interview: Interview) => void
+  /** The homepage version: short descriptions, and small rows on phones. */
+  compact?: boolean
 }) {
   return (
-    <ol className="talk-list">
+    <ol className={compact ? "talk-list is-compact" : "talk-list"}>
       {interviews.map((interview, index) => {
         const available = Boolean(getVideoEmbedUrl(interview))
         const featured = index === 0 && available
@@ -1002,7 +1022,9 @@ function InterviewList({
                 )}
               </h3>
               <p className="talk-summary">
-                {featured ? interview.description : interview.summary}
+                {featured && !compact
+                  ? interview.description
+                  : interview.summary}
               </p>
               <p className="talk-guest">
                 {interview.guest}, {interview.role}
