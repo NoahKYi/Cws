@@ -565,8 +565,8 @@ function Site() {
                   <em>Peace</em>
                 </h1>
                 <p>
-                  Honest conversations with faith leaders about addiction,
-                  trauma and pain.
+                  Understanding all kinds of suffering through a religious
+                  lens.
                 </p>
                 <div className="hero-actions">
                   <button
