@@ -608,21 +608,6 @@ function Site() {
                 </div>
               </div>
             </section>
-            <section className="topics" aria-labelledby="topics-title">
-              <h2 id="topics-title">What’s on your mind?</h2>
-              <p>Pick one for a clip under a minute.</p>
-              <ul>
-                {videos
-                  .filter((clip) => clip.topic)
-                  .map((clip) => (
-                    <li key={clip.id}>
-                      <button type="button" onClick={() => setActiveVideo(clip)}>
-                        {clip.topic}
-                      </button>
-                    </li>
-                  ))}
-              </ul>
-            </section>
             <section className="videos-section" id="videos">
               <div className="section-heading">
                 <div>
@@ -633,6 +618,20 @@ function Site() {
                 <span className="section-aside">
                   Across different platforms
                 </span>
+              </div>
+              <div className="topics">
+                <p id="topics-title">What’s on your mind?</p>
+                <ul aria-labelledby="topics-title">
+                  {videos
+                    .filter((clip) => clip.topic)
+                    .map((clip) => (
+                      <li key={clip.id}>
+                        <button type="button" onClick={() => setActiveVideo(clip)}>
+                          {clip.topic}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
               </div>
               <ul className="clip-row">
                 {visible.map((clip) => (
