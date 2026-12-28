@@ -33,7 +33,7 @@ type Video = {
   videoUrl: string
   /** The video has black bars above and below; fills them with a blurred copy. */
   letterboxed?: boolean
-  /** Shows this clip as a "What's on your mind?" topic on the homepage. */
+  /** Adds a topic button for this clip under "Some Clips" on the homepage. */
   topic?: string
 }
 const photos = {
@@ -620,8 +620,7 @@ function Site() {
                 </span>
               </div>
               <div className="topics">
-                <p id="topics-title">What’s on your mind?</p>
-                <ul aria-labelledby="topics-title">
+                <ul aria-label="Clips by topic">
                   {videos
                     .filter((clip) => clip.topic)
                     .map((clip) => (
